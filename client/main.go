@@ -1,0 +1,733 @@
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"http-api-fuzzer/internal"
+)
+
+// Configurations
+type FuzzerConfig struct {
+	ServerURL   string
+	Seed        int64
+	TotalCalls  int
+	MaxNesting  int
+	UseChaining bool
+	SessionTime time.Duration
+	OutputFile  string
+}
+
+// Data structures for tracking
+type ProducedValue struct {
+	CallID    string      `json:"call_id"`
+	FieldPath string      `json:"field_path"`
+	Value     interface{} `json:"value"`
+	Variable  string      `json:"variable"`
+	Timestamp time.Time   `json:"timestamp"`
+}
+
+type ConsumedValue struct {
+	CallID    string `json:"call_id"`
+	FieldPath string `json:"field_path"` // For header, this is header key; for URL, it's "URL_PATH"
+	SourceID  string `json:"source_id"`
+	Type      string `json:"type"` // "body", "header", or "url"
+	Variable  string `json:"variable"`
+}
+
+type APICall struct {
+	Endpoint       string                   `json:"endpoint"`
+	Request        interface{}              `json:"request,omitempty"`
+	RequestHeaders http.Header              `json:"request_headers,omitempty"` // NEW: Added request headers
+	Response       interface{}              `json:"response,omitempty"`
+	StatusCode     int                      `json:"status_code"`
+	Timestamp      time.Time                `json:"timestamp"`
+	RequestID      string                   `json:"request_id"`
+	ProducedValues []ProducedValue          `json:"produced_values,omitempty"`
+	ConsumedValues map[string]ConsumedValue `json:"consumed_values,omitempty"`
+}
+
+type APIChain struct {
+	Sequence []APICall `json:"sequence"`
+}
+
+type Fuzzer struct {
+	config          FuzzerConfig
+	httpClient      *http.Client
+	chains          []APIChain
+	token           string
+	itemIDs         []string
+	producedValues  []ProducedValue
+	requestCount    int
+	fieldCounters   map[string]int
+	valueToVariable map[string]string
+	fieldValueMap   map[string]map[string]string
+}
+
+func main() {
+	// ... (main function is unchanged)
+	// Parse command line flags
+	serverURL := flag.String("url", "http://localhost:8080", "Server URL")
+	seed := flag.Int64("seed", time.Now().UnixNano(), "Random seed")
+	totalCalls := flag.Int("calls", 100, "Total number of API calls to make")
+	maxNesting := flag.Int("nesting", 3, "Maximum nesting level for JSON generation")
+	useChaining := flag.Bool("chaining", true, "Enable API chaining")
+	sessionTime := flag.Duration("time", 30*time.Second, "Session duration")
+	outputFile := flag.String("output", "api_chains.json", "Output file for API chains")
+	flag.Parse()
+
+	config := FuzzerConfig{
+		ServerURL:   *serverURL,
+		Seed:        *seed,
+		TotalCalls:  *totalCalls,
+		MaxNesting:  *maxNesting,
+		UseChaining: *useChaining,
+		SessionTime: *sessionTime,
+		OutputFile:  *outputFile,
+	}
+
+	// Initialize and run fuzzer
+	fuzzer := NewFuzzer(config)
+	fuzzer.Run()
+	fuzzer.PrintChainAnalysis()
+	fuzzer.SaveChains()
+}
+
+func NewFuzzer(config FuzzerConfig) *Fuzzer {
+	// ... (NewFuzzer is unchanged)
+	return &Fuzzer{
+		config:          config,
+		httpClient:      &http.Client{Timeout: 10 * time.Second},
+		chains:          make([]APIChain, 0),
+		itemIDs:         make([]string, 0),
+		producedValues:  make([]ProducedValue, 0),
+		requestCount:    0,
+		fieldCounters:   make(map[string]int),
+		valueToVariable: make(map[string]string),
+		fieldValueMap:   make(map[string]map[string]string),
+	}
+}
+
+func (f *Fuzzer) Run() {
+	// ... (Run is unchanged)
+	log.Printf("Starting fuzzer with config: %+v", f.config)
+
+	// Start a new chain
+	f.startNewChain()
+
+	// Set up timer for automatic termination
+	timer := time.NewTimer(f.config.SessionTime)
+	defer timer.Stop()
+
+	// Make API calls
+	callCount := 0
+	for callCount < f.config.TotalCalls {
+		select {
+		case <-timer.C:
+			log.Printf("Session time expired after %v", f.config.SessionTime)
+			return
+		default:
+			f.makeAPICall(callCount)
+			callCount++
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+
+	log.Printf("Completed %d API calls", callCount)
+}
+
+func (f *Fuzzer) makeAPICall(callIndex int) {
+	endpoint := f.chooseEndpoint(callIndex)
+	var reqBody map[string]interface{}
+	var respBody interface{}
+	var statusCode int
+	var consumedValues map[string]ConsumedValue
+	var reqHeaders http.Header // MODIFIED: variable to hold request headers
+
+	method := getMethodFromEndpoint(endpoint)
+	reqBody = make(map[string]interface{})
+
+	if method == "POST" || method == "PUT" || endpoint == "/chain" || endpoint == "/profile" {
+		consumedValues = f.extractAndUseDependencies(endpoint, reqBody)
+	} else {
+		consumedValues = make(map[string]ConsumedValue)
+	}
+
+	actualEndpoint := endpoint // Default actual endpoint to the template
+	// Handle different endpoints
+	switch endpoint {
+	case "/auth":
+		reqBody["username"] = "user_" + internal.RandomString(5)
+		reqBody["password"] = "pass_" + internal.RandomString(10)
+		respBody, statusCode, reqHeaders = f.doRequest("POST", actualEndpoint, reqBody, "")
+
+	case "/profile":
+		respBody, statusCode, reqHeaders = f.doRequest("GET", actualEndpoint, nil, f.token)
+
+	case "/create":
+		for k, v := range internal.GenerateRandomJSON() {
+			reqBody[k] = v
+		}
+		respBody, statusCode, reqHeaders = f.doRequest("POST", actualEndpoint, reqBody, f.token)
+		if respMap, ok := respBody.(map[string]interface{}); ok && statusCode == 201 {
+			if id, exists := respMap["id"]; exists {
+				if idStr, ok := id.(string); ok {
+					f.itemIDs = append(f.itemIDs, idStr)
+				}
+			}
+		}
+
+	case "/chain":
+		for k, v := range internal.GenerateRandomJSON() {
+			reqBody[k] = v
+		}
+		respBody, statusCode, reqHeaders = f.doRequest("POST", actualEndpoint, reqBody, f.token)
+
+	case "/list":
+		respBody, statusCode, reqHeaders = f.doRequest("GET", actualEndpoint, nil, f.token)
+
+	default:
+		if strings.Contains(endpoint, "/read/") || strings.Contains(endpoint, "/update/") || strings.Contains(endpoint, "/delete/") {
+			if len(f.itemIDs) == 0 {
+				log.Printf("No items available for %s, skipping call", endpoint)
+				return
+			}
+			itemID := f.itemIDs[len(f.itemIDs)-1]
+			actualEndpoint = strings.Replace(endpoint, "{id}", itemID, 1)
+
+			if strings.Contains(endpoint, "/update/") {
+				consumedValues = f.extractAndUseDependencies(actualEndpoint, reqBody)
+				for k, v := range internal.GenerateRandomJSON() {
+					reqBody[k] = v
+				}
+				respBody, statusCode, reqHeaders = f.doRequest("PUT", actualEndpoint, reqBody, f.token)
+			} else if strings.Contains(endpoint, "/delete/") {
+				consumedValues = f.extractAndUseDependencies(actualEndpoint, reqBody)
+				respBody, statusCode, reqHeaders = f.doRequest("DELETE", actualEndpoint, nil, f.token)
+				if statusCode == 200 {
+					f.itemIDs = f.itemIDs[:len(f.itemIDs)-1]
+				}
+			} else {
+				consumedValues = f.extractAndUseDependencies(actualEndpoint, reqBody)
+				respBody, statusCode, reqHeaders = f.doRequest("GET", actualEndpoint, nil, f.token)
+			}
+		} else {
+			consumedValues = f.extractAndUseDependencies(actualEndpoint, reqBody)
+			respBody, statusCode, reqHeaders = f.doRequest(getMethodFromEndpoint(actualEndpoint), actualEndpoint, reqBody, f.token)
+		}
+	}
+
+	f.recordCall(actualEndpoint, reqBody, reqHeaders, respBody, statusCode, consumedValues) // MODIFIED: pass headers
+}
+
+// MODIFIED: doRequest now returns headers as well
+func (f *Fuzzer) doRequest(method, endpoint string, body interface{}, authToken string) (interface{}, int, http.Header) {
+	f.requestCount++
+	requestID := fmt.Sprintf("test-%d", f.requestCount)
+	url := f.config.ServerURL + endpoint
+
+	var req *http.Request
+	var err error
+
+	if body != nil {
+		jsonBody, err := json.Marshal(body)
+		if err != nil {
+			log.Printf("Error marshaling request body: %v", err)
+			return nil, 0, nil
+		}
+		req, err = http.NewRequest(method, url, strings.NewReader(string(jsonBody)))
+		if err != nil {
+			log.Printf("Error creating request: %v", err)
+			return nil, 0, nil
+		}
+		req.Header.Set("Content-Type", "application/json")
+	} else {
+		req, err = http.NewRequest(method, url, nil)
+		if err != nil {
+			log.Printf("Error creating request: %v", err)
+			return nil, 0, nil
+		}
+	}
+
+	req.Header.Set("X-Request-ID", requestID)
+	if authToken != "" {
+		req.Header.Set("Authorization", "Bearer "+authToken)
+	}
+
+	// MODIFIED: Clone headers before making the request
+	requestHeaders := req.Header.Clone()
+
+	resp, err := f.httpClient.Do(req)
+	if err != nil {
+		log.Printf("Error making request to %s: %v", endpoint, err)
+		return nil, 0, requestHeaders
+	}
+	defer resp.Body.Close()
+
+	bodyBytes, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Printf("Error reading response body from %s: %v", endpoint, err)
+		return nil, resp.StatusCode, requestHeaders
+	}
+
+	bodyStr := string(bodyBytes)
+	if bodyStr == "" || bodyStr == "null" {
+		return map[string]interface{}{}, resp.StatusCode, requestHeaders
+	}
+
+	var respBody interface{}
+	if err := json.Unmarshal(bodyBytes, &respBody); err != nil {
+		log.Printf("Error decoding JSON response from %s: %v", endpoint, err)
+		log.Printf("Response body: %s", bodyStr)
+		return nil, resp.StatusCode, requestHeaders
+	}
+
+	return respBody, resp.StatusCode, requestHeaders
+}
+
+func (f *Fuzzer) chooseEndpoint(callIndex int) string {
+	// ... (chooseEndpoint is unchanged)
+	endpoints := []string{
+		"/auth", "/profile", "/create", "/list", "/chain",
+		"/read/{id}", "/update/{id}", "/delete/{id}",
+	}
+
+	if f.config.UseChaining {
+		if callIndex < 5 {
+			return endpoints[callIndex%4] // auth, profile, create, list
+		}
+		return endpoints[callIndex%len(endpoints)]
+	}
+
+	return endpoints[callIndex%len(endpoints)]
+}
+
+func (f *Fuzzer) extractAndUseDependencies(endpoint string, reqBody map[string]interface{}) map[string]ConsumedValue {
+	// ... (extractAndUseDependencies is unchanged)
+	consumed := make(map[string]ConsumedValue)
+	currentRequestID := fmt.Sprintf("test-%d", f.requestCount+1)
+
+	// Track which field paths we've already processed to avoid duplicates
+	processedFieldPaths := make(map[string]bool)
+
+	for _, produced := range f.producedValues {
+		// Skip if we've already processed this field path for this request
+		if processedFieldPaths[produced.FieldPath] {
+			continue
+		}
+		processedFieldPaths[produced.FieldPath] = true
+
+		// Only track if this field is actually used in the request body
+		if consumedValue := f.useProducedValue(produced, endpoint, reqBody, currentRequestID); consumedValue != nil {
+			// Non-body types (headers, etc.) don't need presence in reqBody
+			if consumedValue.Type != "body" || f.isFieldActuallyUsed(consumedValue.FieldPath, reqBody, produced.Value) {
+				consumed[produced.FieldPath] = *consumedValue
+			}
+		}
+	}
+
+	return consumed
+}
+
+func (f *Fuzzer) isFieldActuallyUsed(fieldPath string, reqBody map[string]interface{}, expectedValue interface{}) bool {
+	// ... (isFieldActuallyUsed is unchanged)
+	// For simple field paths (not nested)
+	if value, exists := reqBody[fieldPath]; exists {
+		return value == expectedValue
+	}
+
+	// For nested field paths, we'd need to parse them, but for now
+	// we'll use a simple approach since most fields are top-level
+	return false
+}
+
+func (f *Fuzzer) useProducedValue(produced ProducedValue, endpoint string, reqBody map[string]interface{}, currentRequestID string) *ConsumedValue {
+	// ... (useProducedValue is unchanged)
+	// Only handle specific, well-known field patterns to avoid false positives
+	switch {
+	case endpoint == "/profile" && produced.FieldPath == "token":
+		f.token = toString(produced.Value)
+		return &ConsumedValue{
+			CallID:    currentRequestID,
+			FieldPath: "Authorization",
+			SourceID:  produced.CallID,
+			Type:      "header",
+			Variable:  produced.Variable,
+		}
+
+	case (endpoint == "/create" || endpoint == "/update" || endpoint == "/chain") &&
+		produced.FieldPath == "user.id":
+		// Very specific: only user.id field
+		if _, exists := reqBody["owner"]; !exists {
+			reqBody["owner"] = produced.Value
+			return &ConsumedValue{
+				CallID:    currentRequestID,
+				FieldPath: "owner",
+				SourceID:  produced.CallID,
+				Type:      "body",
+				Variable:  produced.Variable,
+			}
+		}
+
+	case (endpoint == "/create" || endpoint == "/update" || endpoint == "/chain") &&
+		strings.HasSuffix(produced.FieldPath, ".id") && !strings.Contains(produced.FieldPath, "user"):
+		// Only use ID fields that are not user IDs
+		fieldName := "item_id"
+		if _, exists := reqBody[fieldName]; !exists {
+			reqBody[fieldName] = produced.Value
+			return &ConsumedValue{
+				CallID:    currentRequestID,
+				FieldPath: fieldName,
+				SourceID:  produced.CallID,
+				Type:      "body",
+				Variable:  produced.Variable,
+			}
+		}
+	}
+
+	return nil
+}
+
+func (f *Fuzzer) extractProducedValues(respBody interface{}, callID string) []ProducedValue {
+	// ... (extractProducedValues is unchanged)
+	var produced []ProducedValue
+
+	// Skip extraction if response is nil or empty
+	if respBody == nil {
+		return produced
+	}
+
+	if respMap, ok := respBody.(map[string]interface{}); ok {
+		if len(respMap) == 0 {
+			return produced // Skip empty responses
+		}
+		produced = append(produced, f.extractNestedValues(respMap, "", callID)...)
+	}
+	return produced
+}
+
+func (f *Fuzzer) extractNestedValues(data interface{}, basePath string, callID string) []ProducedValue {
+	// ... (extractNestedValues is unchanged)
+	var produced []ProducedValue
+
+	switch v := data.(type) {
+	case map[string]interface{}:
+		for key, value := range v {
+			currentPath := basePath
+			if currentPath != "" {
+				currentPath += "."
+			}
+			currentPath += key
+
+			produced = append(produced, f.extractNestedValues(value, currentPath, callID)...)
+
+			if isSimpleValue(value) {
+				variableName := f.getVariableName(key, value) // FIXED: Added value parameter
+				produced = append(produced, ProducedValue{
+					CallID:    callID,
+					FieldPath: currentPath,
+					Value:     value,
+					Variable:  variableName,
+					Timestamp: time.Now(),
+				})
+			}
+		}
+
+	case []interface{}:
+		for i, item := range v {
+			arrayPath := fmt.Sprintf("%s[%d]", basePath, i)
+			produced = append(produced, f.extractNestedValues(item, arrayPath, callID)...)
+		}
+
+	default:
+		if isSimpleValue(data) && basePath != "" {
+			variableName := f.getVariableName(basePath, data) // FIXED: Added data parameter
+			produced = append(produced, ProducedValue{
+				CallID:    callID,
+				FieldPath: basePath,
+				Value:     data,
+				Variable:  variableName,
+				Timestamp: time.Now(),
+			})
+		}
+	}
+
+	return produced
+}
+
+// MODIFIED: This is the core logic change. The function now checks bodies, URLs, and headers.
+func (f *Fuzzer) analyzeRealDependencies() map[string]struct {
+	producer  ProducedValue
+	consumers []ConsumedValue
+} {
+	realChains := make(map[string]struct {
+		producer  ProducedValue
+		consumers []ConsumedValue
+	})
+
+	// Helper function to add a consumer to our map, avoiding duplicates
+	addConsumer := func(producer ProducedValue, consumer ConsumedValue) {
+		chain, exists := realChains[producer.Variable]
+		if !exists {
+			chain = struct {
+				producer  ProducedValue
+				consumers []ConsumedValue
+			}{producer, []ConsumedValue{}}
+		}
+
+		// Check if this exact consumer is already logged for this producer
+		for _, existingConsumer := range chain.consumers {
+			if existingConsumer.CallID == consumer.CallID &&
+				existingConsumer.FieldPath == consumer.FieldPath &&
+				existingConsumer.Type == consumer.Type {
+				return // Already exists, do not add
+			}
+		}
+
+		chain.consumers = append(chain.consumers, consumer)
+		realChains[producer.Variable] = chain
+	}
+
+	for _, chain := range f.chains {
+		// Iterate through all pairs of calls in the sequence
+		for i, consumerCall := range chain.Sequence {
+			for j := 0; j < i; j++ {
+				producerCall := chain.Sequence[j]
+
+				// Check every value produced by the producer call
+				for _, produced := range producerCall.ProducedValues {
+					producedStr := toString(produced.Value)
+					// Avoid matching trivial values that could cause false positives
+					if len(producedStr) < 4 || producedStr == "true" || producedStr == "false" {
+						continue
+					}
+
+					// 1. Check Request Body
+					if reqMap, ok := consumerCall.Request.(map[string]interface{}); ok {
+						for field, value := range reqMap {
+							if fmt.Sprintf("%v", value) == producedStr {
+								consumer := ConsumedValue{
+									CallID:    consumerCall.RequestID,
+									FieldPath: field,
+									SourceID:  produced.CallID,
+									Type:      "body",
+									Variable:  produced.Variable,
+								}
+								addConsumer(produced, consumer)
+							}
+						}
+					}
+
+					// 2. Check Request URL
+					if strings.Contains(consumerCall.Endpoint, producedStr) {
+						consumer := ConsumedValue{
+							CallID:    consumerCall.RequestID,
+							FieldPath: "URL_PATH",
+							SourceID:  produced.CallID,
+							Type:      "url",
+							Variable:  produced.Variable,
+						}
+						addConsumer(produced, consumer)
+					}
+
+					// 3. Check Request Headers
+					if consumerCall.RequestHeaders != nil {
+						for key, values := range consumerCall.RequestHeaders {
+							for _, value := range values {
+								if strings.Contains(value, producedStr) {
+									consumer := ConsumedValue{
+										CallID:    consumerCall.RequestID,
+										FieldPath: key,
+										SourceID:  produced.CallID,
+										Type:      "header",
+										Variable:  produced.Variable,
+									}
+									addConsumer(produced, consumer)
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return realChains
+}
+
+func (f *Fuzzer) getVariableName(fieldPath string, value interface{}) string {
+	// ... (getVariableName is unchanged)
+	// Extract the last part of the field path
+	parts := strings.Split(fieldPath, ".")
+	baseName := parts[len(parts)-1]
+
+	// Clean up array indices
+	baseName = strings.Split(baseName, "[")[0]
+
+	// Clean special characters
+	baseName = strings.ReplaceAll(baseName, "_", "")
+	baseName = strings.ReplaceAll(baseName, "-", "")
+
+	// Convert value to string for comparison
+	valueStr := fmt.Sprintf("%v", value)
+
+	// Check if we've already seen this exact value
+	if existingVar, exists := f.valueToVariable[valueStr]; exists {
+		return existingVar
+	}
+
+	// This is a new value, create a new variable
+	count := f.fieldCounters[baseName]
+	f.fieldCounters[baseName] = count + 1
+
+	var variable string
+	if count == 0 {
+		variable = fmt.Sprintf("{{.%s}}", baseName)
+	} else {
+		variable = fmt.Sprintf("{{.%s%d}}", baseName, count)
+	}
+
+	// Store the mapping for future use
+	f.valueToVariable[valueStr] = variable
+
+	return variable
+}
+
+// MODIFIED: recordCall now accepts request headers
+func (f *Fuzzer) recordCall(endpoint string, request interface{}, reqHeaders http.Header, response interface{}, statusCode int, consumedValues map[string]ConsumedValue) {
+	if len(f.chains) == 0 {
+		f.startNewChain()
+	}
+
+	currentRequestID := fmt.Sprintf("test-%d", f.requestCount)
+	producedValues := f.extractProducedValues(response, currentRequestID)
+	f.producedValues = append(f.producedValues, producedValues...)
+
+	call := APICall{
+		Endpoint:       endpoint,
+		Request:        request,
+		RequestHeaders: reqHeaders, // MODIFIED: Store headers
+		Response:       response,
+		StatusCode:     statusCode,
+		Timestamp:      time.Now(),
+		RequestID:      currentRequestID,
+		ProducedValues: producedValues,
+		ConsumedValues: consumedValues,
+	}
+
+	currentChain := &f.chains[len(f.chains)-1]
+	currentChain.Sequence = append(currentChain.Sequence, call)
+}
+
+func (f *Fuzzer) startNewChain() {
+	// ... (startNewChain is unchanged)
+	f.chains = append(f.chains, APIChain{Sequence: []APICall{}})
+}
+
+func (f *Fuzzer) PrintChainAnalysis() {
+	// ... (PrintChainAnalysis is mostly unchanged, but will now show different types)
+	fmt.Println()
+	fmt.Println("✨ REAL API Chain Analysis ✨")
+	fmt.Println("=============================")
+
+	realChains := f.analyzeRealDependencies()
+
+	for variable, chainInfo := range realChains {
+		valueStr := fmt.Sprintf("%v", chainInfo.producer.Value)
+		if len(valueStr) > 30 {
+			valueStr = valueStr[:30] + "..."
+		}
+
+		fmt.Printf("🔗 Chain for %s (value: \"%s\")\n", variable, valueStr)
+		fmt.Printf("  [PRODUCER] %s (Response Body at '%s')\n",
+			chainInfo.producer.CallID, chainInfo.producer.FieldPath)
+
+		for i, consumer := range chainInfo.consumers {
+			branch := "├─>"
+			if i == len(chainInfo.consumers)-1 {
+				branch = "└─>"
+			}
+			fmt.Printf("    %s [CONSUMER] %s (Request %s at '%s')\n",
+				branch, consumer.CallID, strings.ToUpper(consumer.Type), consumer.FieldPath)
+		}
+		fmt.Println("--------------------")
+	}
+
+	totalChains := len(realChains)
+	totalConsumers := 0
+	for _, chain := range realChains {
+		totalConsumers += len(chain.consumers)
+	}
+
+	fmt.Printf("📊 Summary: %d REAL dependency chains, %d total consumers\n", totalChains, totalConsumers)
+	fmt.Println()
+}
+
+
+
+func (f *Fuzzer) SaveChains() {
+	file, err := os.Create(f.config.OutputFile)
+	if err != nil {
+		log.Printf("Error creating output file: %v", err)
+		return
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(f.chains); err != nil {
+		log.Printf("Error encoding API chains: %v", err)
+		return
+	}
+
+	log.Printf("Saved %d API chains to %s", len(f.chains), f.config.OutputFile)
+}
+
+// ... (Helper functions getMethodFromEndpoint, isSimpleValue, toString are unchanged)
+func getMethodFromEndpoint(endpoint string) string {
+	switch {
+	case endpoint == "/auth", endpoint == "/create", endpoint == "/chain":
+		return "POST"
+	case strings.HasPrefix(endpoint, "/update/"):
+		return "PUT"
+	case strings.HasPrefix(endpoint, "/delete/"):
+		return "DELETE"
+	case strings.HasPrefix(endpoint, "/read/"):
+		return "GET"
+	case endpoint == "/profile", endpoint == "/list":
+		return "GET"
+	}
+	return "GET"
+}
+
+func isSimpleValue(value interface{}) bool {
+
+	switch value.(type) {
+	case string, int, float64, bool:
+		return true
+	default:
+		return false
+	}
+}
+
+func toString(value interface{}) string {
+	switch v := value.(type) {
+	case string:
+		return v
+	case int:
+		return strconv.Itoa(v)
+	case float64:
+		return strconv.FormatFloat(v, 'f', -1, 64)
+	case bool:
+		return strconv.FormatBool(v)
+	default:
+		return fmt.Sprintf("%v", v)
+	}
+}
