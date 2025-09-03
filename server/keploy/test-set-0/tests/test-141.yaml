@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-141
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "221"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-141
+        body: '{"array":[{{int .arrayix0}},{{int .arrayix2}},{{int .arrayix2}}],"boolean":true,"integer":{{int .integer1}},"item_id":"{{string .id2}}","null":null,"number":617.7862823785962,"object":{"nested":"XLowO","value":92},"owner":"{{string .id12}}","string":"RZf2kU7X","timestamp":"{{string .timestamp6}}"}'
+        timestamp: 2025-09-02T11:28:30.781936166Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "80"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:30 GMT
+        body: '{"depth":{{int .depth}},"generated":{"flag":true,"id":"leaf_113","value":5.063153777382023}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:30.934455153Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756812510
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-141' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix0}},{{int .arrayix2}},{{int .arrayix2}}],\"boolean\":true,\"integer\":{{int .integer1}},\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":617.7862823785962,\"object\":{\"nested\":\"XLowO\",\"value\":92},\"owner\":\"{{string .id12}}\",\"string\":\"RZf2kU7X\",\"timestamp\":\"{{string .timestamp6}}\"}"

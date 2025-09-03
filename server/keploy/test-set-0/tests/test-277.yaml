@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-277
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "222"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-277
+        body: '{"array":[{{int .arrayix0}},{{int .arrayix11}},{{int .arrayix2}}],"boolean":false,"integer":394,"item_id":"{{string .id2}}","null":null,"number":710.5027599296369,"object":{"nested":"lch8g","value":25},"owner":"{{string .id12}}","string":"t9l7SHPu","timestamp":"{{string .createdat8}}"}'
+        timestamp: 2025-09-02T11:28:44.493595611Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "81"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:44 GMT
+        body: '{"depth":{{int .depth}},"generated":{"flag":true,"id":"leaf_8892","value":33.40943663944039}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:44.628554209Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756812524
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-277' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --data "{\"array\":[{{int .arrayix0}},{{int .arrayix11}},{{int .arrayix2}}],\"boolean\":false,\"integer\":394,\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":710.5027599296369,\"object\":{\"nested\":\"lch8g\",\"value\":25},\"owner\":\"{{string .id12}}\",\"string\":\"t9l7SHPu\",\"timestamp\":\"{{string .createdat8}}\"}"

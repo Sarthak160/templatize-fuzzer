@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-247
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id36}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "179"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-247
+        body: '{"array":[{{int .depth}},{{int .depth}},{{int .arrayix11}}],"boolean":false,"integer":723,"null":null,"number":859.539174371028,"object":{"nested":"7J0gl","value":{{int .value5}}},"string":"gChHFWI3","timestamp":"{{string .timestamp10}}"}'
+        timestamp: 2025-09-02T11:28:41.468233341Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "284"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:41 GMT
+        body: '{"data":{"array":[{{int .depth}},{{int .depth}},{{int .arrayix11}}],"boolean":false,"id":"{{string .id36}}","integer":723,"item_id":"{{string .id2}}","null":null,"number":859.539174371028,"object":{"nested":"7J0gl","value":{{int .value5}}},"owner":"{{string .id12}}","string":"gChHFWI3","timestamp":"{{string .timestamp10}}"},"id":"{{string .id36}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:41.607736484Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812521
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id36}} \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-247' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --data "{\"array\":[{{int .depth}},{{int .depth}},{{int .arrayix11}}],\"boolean\":false,\"integer\":723,\"null\":null,\"number\":859.539174371028,\"object\":{\"nested\":\"7J0gl\",\"value\":{{int .value5}}},\"string\":\"gChHFWI3\",\"timestamp\":\"{{string .timestamp10}}\"}"

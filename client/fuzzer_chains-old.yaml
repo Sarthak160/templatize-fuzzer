@@ -1,0 +1,544 @@
+chains:
+- variable_name: '{{.createdAt1}}'
+  value: "2025-09-02T09:53:47Z"
+  producer:
+    request_id: test-10
+    part: ResponseBody
+    path: createdAt
+  consumers:
+  - request_id: test-11
+    part: RequestBody
+    path: timestamp
+  - request_id: test-13
+    part: RequestBody
+    path: timestamp
+  - request_id: test-15
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.createdAt2}}'
+  value: "2025-09-02T09:53:48Z"
+  producer:
+    request_id: test-18
+    part: ResponseBody
+    path: createdAt
+  consumers:
+  - request_id: test-19
+    part: RequestBody
+    path: timestamp
+  - request_id: test-21
+    part: RequestBody
+    path: timestamp
+  - request_id: test-23
+    part: RequestBody
+    path: timestamp
+  - request_id: test-27
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.createdAt3}}'
+  value: "2025-09-02T09:53:51Z"
+  producer:
+    request_id: test-50
+    part: ResponseBody
+    path: createdAt
+  consumers:
+  - request_id: test-51
+    part: RequestBody
+    path: timestamp
+  - request_id: test-53
+    part: RequestBody
+    path: timestamp
+  - request_id: test-55
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.createdAt4}}'
+  value: "2025-09-02T09:53:52Z"
+  producer:
+    request_id: test-58
+    part: ResponseBody
+    path: createdAt
+  consumers:
+  - request_id: test-59
+    part: RequestBody
+    path: timestamp
+  - request_id: test-61
+    part: RequestBody
+    path: timestamp
+  - request_id: test-63
+    part: RequestBody
+    path: timestamp
+  - request_id: test-67
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.createdAt}}'
+  value: "2025-09-02T09:53:46Z"
+  producer:
+    request_id: test-2
+    part: ResponseBody
+    path: createdAt
+  consumers:
+  - request_id: test-3
+    part: RequestBody
+    path: timestamp
+  - request_id: test-7
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.id10}}'
+  value: item_330813
+  producer:
+    request_id: test-19
+    part: ResponseBody
+    path: id
+  consumers:
+  - request_id: test-22
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-23
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-24
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id14}}'
+  value: item_618348
+  producer:
+    request_id: test-27
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-30
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-31
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-32
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id18}}'
+  value: item_935392
+  producer:
+    request_id: test-35
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-38
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-39
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-40
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id22}}'
+  value: item_186057
+  producer:
+    request_id: test-43
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-46
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-47
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-48
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id26}}'
+  value: item_402816
+  producer:
+    request_id: test-51
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-54
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-55
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-56
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id2}}'
+  value: item_933862
+  producer:
+    request_id: test-3
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-6
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-7
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-8
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-11
+    part: RequestBody
+    path: item_id
+  - request_id: test-13
+    part: RequestBody
+    path: item_id
+  - request_id: test-19
+    part: RequestBody
+    path: item_id
+  - request_id: test-21
+    part: RequestBody
+    path: item_id
+  - request_id: test-27
+    part: RequestBody
+    path: item_id
+  - request_id: test-29
+    part: RequestBody
+    path: item_id
+  - request_id: test-35
+    part: RequestBody
+    path: item_id
+  - request_id: test-37
+    part: RequestBody
+    path: item_id
+  - request_id: test-43
+    part: RequestBody
+    path: item_id
+  - request_id: test-45
+    part: RequestBody
+    path: item_id
+  - request_id: test-51
+    part: RequestBody
+    path: item_id
+  - request_id: test-53
+    part: RequestBody
+    path: item_id
+  - request_id: test-59
+    part: RequestBody
+    path: item_id
+  - request_id: test-61
+    part: RequestBody
+    path: item_id
+  - request_id: test-67
+    part: RequestBody
+    path: item_id
+  - request_id: test-69
+    part: RequestBody
+    path: item_id
+- variable_name: '{{.id30}}'
+  value: item_449726
+  producer:
+    request_id: test-59
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-62
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-63
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-64
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id34}}'
+  value: item_856021
+  producer:
+    request_id: test-67
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-70
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id6}}'
+  value: item_310299
+  producer:
+    request_id: test-11
+    part: ResponseBody
+    path: data.id
+  consumers:
+  - request_id: test-14
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-15
+    part: RequestURL
+    path: URL_PATH
+  - request_id: test-16
+    part: RequestURL
+    path: URL_PATH
+- variable_name: '{{.id}}'
+  value: user_236
+  producer:
+    request_id: test-1
+    part: ResponseBody
+    path: user.id
+  consumers:
+  - request_id: test-3
+    part: RequestBody
+    path: owner
+  - request_id: test-11
+    part: RequestBody
+    path: owner
+  - request_id: test-13
+    part: RequestBody
+    path: owner
+  - request_id: test-19
+    part: RequestBody
+    path: owner
+  - request_id: test-21
+    part: RequestBody
+    path: owner
+  - request_id: test-27
+    part: RequestBody
+    path: owner
+  - request_id: test-29
+    part: RequestBody
+    path: owner
+  - request_id: test-35
+    part: RequestBody
+    path: owner
+  - request_id: test-37
+    part: RequestBody
+    path: owner
+  - request_id: test-43
+    part: RequestBody
+    path: owner
+  - request_id: test-45
+    part: RequestBody
+    path: owner
+  - request_id: test-51
+    part: RequestBody
+    path: owner
+  - request_id: test-53
+    part: RequestBody
+    path: owner
+  - request_id: test-59
+    part: RequestBody
+    path: owner
+  - request_id: test-61
+    part: RequestBody
+    path: owner
+  - request_id: test-67
+    part: RequestBody
+    path: owner
+  - request_id: test-69
+    part: RequestBody
+    path: owner
+- variable_name: '{{.timestamp1}}'
+  value: "2025-09-02T09:53:50Z"
+  producer:
+    request_id: test-39
+    part: ResponseBody
+    path: data.timestamp
+  consumers:
+  - request_id: test-43
+    part: RequestBody
+    path: timestamp
+  - request_id: test-45
+    part: RequestBody
+    path: timestamp
+  - request_id: test-47
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.timestamp}}'
+  value: "2025-09-02T09:53:49Z"
+  producer:
+    request_id: test-31
+    part: ResponseBody
+    path: data.timestamp
+  consumers:
+  - request_id: test-35
+    part: RequestBody
+    path: timestamp
+  - request_id: test-37
+    part: RequestBody
+    path: timestamp
+- variable_name: '{{.token}}'
+  value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.1lyWqjTDR8O48QYSK3eH.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+  producer:
+    request_id: test-1
+    part: ResponseBody
+    path: token
+  consumers:
+  - request_id: test-2
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-3
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-4
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-6
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-7
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-8
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-10
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-11
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-12
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-13
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-14
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-15
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-16
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-18
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-19
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-20
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-21
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-22
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-23
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-24
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-26
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-27
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-28
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-29
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-30
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-31
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-32
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-34
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-35
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-36
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-37
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-38
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-39
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-40
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-42
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-43
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-44
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-45
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-46
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-47
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-48
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-50
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-51
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-52
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-53
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-54
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-55
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-56
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-58
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-59
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-60
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-61
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-62
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-63
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-64
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-66
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-67
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-68
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-69
+    part: RequestHeader
+    path: Authorization
+  - request_id: test-70
+    part: RequestHeader
+    path: Authorization

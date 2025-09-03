@@ -3,47 +3,46 @@ version: api.keploy.io/v1beta1
 kind: Http
 name: test-39
 spec:
-    metadata: {}
-    req:
-        method: PUT
-        proto_major: 1
-        proto_minor: 1
-        url: http://localhost:8080/update/item_935418
-        header:
-            Accept-Encoding: gzip
-            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
-            Content-Length: "180"
-            Content-Type: application/json
-            Host: localhost:8080
-            User-Agent: Go-http-client/1.1
-            X-Request-Id: test-39
-        body: '{"array":[9,7,0],"boolean":false,"integer":45,"null":null,"number":435.07493756661285,"object":{"nested":"JDhGi","value":73},"string":"1U7Svipr","timestamp":"2025-09-01T12:17:02Z"}'
-        timestamp: 2025-09-01T12:17:02.290670704Z
-    resp:
-        status_code: 200
-        header:
-            Content-Length: "286"
-            Content-Type: application/json
-            Date: Mon, 01 Sep 2025 12:17:02 GMT
-        body: |
-            {"data":{"array":[9,7,0],"boolean":false,"id":"item_935418","integer":45,"item_id":"item_765436","null":null,"number":435.07493756661285,"object":{"nested":"JDhGi","value":73},"owner":"user_223","string":"1U7Svipr","timestamp":"2025-09-01T12:17:02Z"},"id":"item_935418","updated":true}
-        status_message: OK
-        proto_major: 0
-        proto_minor: 0
-        timestamp: 2025-09-01T12:17:02.403932276Z
-    objects: []
-    assertions:
-        noise:
-            body.data.timestamp: []
-            header.Date: []
-    created: 1756729022
+  metadata: {}
+  req:
+    method: PUT
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:8080/update/{{string .id23}}
+    header:
+      Accept-Encoding: gzip
+      Authorization: Bearer {{string .token}}
+      Content-Length: "181"
+      Content-Type: application/json
+      Host: localhost:8080
+      User-Agent: Go-http-client/1.1
+      X-Request-Id: test-39
+    body: '{"array":[{{int .arrayix0}},{{int .arrayix11}},{{int .count}}],"boolean":false,"integer":381,"null":null,"number":309.50318346018713,"object":{"nested":"I7svY","value":93},"string":"jwkDc98L","timestamp":"{{string .timestamp18}}"}'
+    timestamp: 2025-09-02T11:28:20.500852495Z
+  resp:
+    status_code: 200
+    header:
+      Content-Length: "286"
+      Content-Type: application/json
+      Date: Tue, 02 Sep 2025 11:28:20 GMT
+    body: '{"data":{"array":[{{int .arrayix0}},{{int .arrayix11}},{{int .count}}],"boolean":false,"id":"{{string .id23}}","integer":381,"item_id":"{{string .id}}","null":null,"number":309.50318346018713,"object":{"nested":"I7svY","value":93},"owner":"{{string .id21}}","string":"jwkDc98L","timestamp":"{{string .timestamp18}}"},"id":"{{string .id23}}","updated":true}'
+    status_message: OK
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2025-09-02T11:28:20.665081788Z
+  objects: []
+  assertions:
+    noise:
+      body.data.timestamp: []
+      header.Date: []
+  created: 1756812500
 curl: |-
-    curl --request PUT \
-      --url http://localhost:8080/update/item_935418 \
-      --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
-      --header 'Content-Type: application/json' \
-      --header 'X-Request-Id: test-39' \
-      --header 'Accept-Encoding: gzip' \
-      --header 'Host: localhost:8080' \
-      --header 'User-Agent: Go-http-client/1.1' \
-      --data "{\"array\":[9,7,0],\"boolean\":false,\"integer\":45,\"null\":null,\"number\":435.07493756661285,\"object\":{\"nested\":\"JDhGi\",\"value\":73},\"string\":\"1U7Svipr\",\"timestamp\":\"2025-09-01T12:17:02Z\"}"
+  curl --request PUT \
+    --url http://localhost:8080/update/item_911620 \
+    --header 'Content-Type: application/json' \
+    --header 'X-Request-Id: test-39' \
+    --header 'Accept-Encoding: gzip' \
+    --header 'Host: localhost:8080' \
+    --header 'User-Agent: Go-http-client/1.1' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.zKvOvcfLClRUKW2oWMIn.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
+    --data "{\"array\":[5,2,1],\"boolean\":false,\"integer\":381,\"null\":null,\"number\":309.50318346018713,\"object\":{\"nested\":\"I7svY\",\"value\":93},\"string\":\"jwkDc98L\",\"timestamp\":\"2025-09-02T11:28:20Z\"}"

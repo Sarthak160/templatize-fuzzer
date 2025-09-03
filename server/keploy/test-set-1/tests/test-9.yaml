@@ -3,44 +3,43 @@ version: api.keploy.io/v1beta1
 kind: Http
 name: test-9
 spec:
-    metadata: {}
-    req:
-        method: POST
-        proto_major: 1
-        proto_minor: 1
-        url: http://localhost:8080/auth
-        header:
-            Accept-Encoding: gzip
-            Content-Length: "54"
-            Content-Type: application/json
-            Host: localhost:8080
-            User-Agent: Go-http-client/1.1
-            X-Request-Id: test-9
-        body: '{"password":"pass_6qsAM2zCVq","username":"user_s3Xyi"}'
-        timestamp: 2025-09-01T12:16:59.268673892Z
-    resp:
-        status_code: 200
-        header:
-            Content-Length: "176"
-            Content-Type: application/json
-            Date: Mon, 01 Sep 2025 12:16:59 GMT
-        body: |
-            {"expiresIn":3600,"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.lb40OxNlVBz6bU52K1lf.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c","user":{"id":"user_815","name":"user_s3Xyi"}}
-        status_message: OK
-        proto_major: 0
-        proto_minor: 0
-        timestamp: 2025-09-01T12:16:59.382198656Z
-    objects: []
-    assertions:
-        noise:
-            header.Date: []
-    created: 1756729019
+  metadata: {}
+  req:
+    method: POST
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:8080/auth
+    header:
+      Accept-Encoding: gzip
+      Content-Length: "54"
+      Content-Type: application/json
+      Host: localhost:8080
+      User-Agent: Go-http-client/1.1
+      X-Request-Id: test-9
+    body: '{"password":"pass_AVEUD9SQkw","username":"user_PEjov"}'
+    timestamp: 2025-09-02T11:28:17.478446731Z
+  resp:
+    status_code: 200
+    header:
+      Content-Length: "176"
+      Content-Type: application/json
+      Date: Tue, 02 Sep 2025 11:28:17 GMT
+    body: '{"expiresIn":3600,"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ZjDfCouHhnonKuhGNf7Z.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c","user":{"id":"user_735","name":"user_PEjov"}}'
+    status_message: OK
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2025-09-02T11:28:17.645774221Z
+  objects: []
+  assertions:
+    noise:
+      header.Date: []
+  created: 1756812497
 curl: |-
-    curl --request POST \
-      --url http://localhost:8080/auth \
-      --header 'User-Agent: Go-http-client/1.1' \
-      --header 'Content-Type: application/json' \
-      --header 'X-Request-Id: test-9' \
-      --header 'Accept-Encoding: gzip' \
-      --header 'Host: localhost:8080' \
-      --data "{\"password\":\"pass_6qsAM2zCVq\",\"username\":\"user_s3Xyi\"}"
+  curl --request POST \
+    --url http://localhost:8080/auth \
+    --header 'User-Agent: Go-http-client/1.1' \
+    --header 'Content-Type: application/json' \
+    --header 'X-Request-Id: test-9' \
+    --header 'Accept-Encoding: gzip' \
+    --header 'Host: localhost:8080' \
+    --data "{\"password\":\"pass_AVEUD9SQkw\",\"username\":\"user_PEjov\"}"

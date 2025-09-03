@@ -1,0 +1,44 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-17
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/auth
+        header:
+            Accept-Encoding: gzip
+            Content-Length: "54"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-17
+        body: '{"password":"pass_Sm17x6cKwg","username":"user_M1VQB"}'
+        timestamp: 2025-09-01T20:35:36.129179047Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "176"
+            Content-Type: application/json
+            Date: Mon, 01 Sep 2025 20:35:36 GMT
+        body: '{"expiresIn":3600,"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.lY69wOm1kQIHZqJj3kA6.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c","user":{"id":"user_748","name":"user_M1VQB"}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-01T20:35:36.297181506Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756758936
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/auth \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-17' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"password\":\"pass_Sm17x6cKwg\",\"username\":\"user_M1VQB\"}"

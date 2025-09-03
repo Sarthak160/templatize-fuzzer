@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-213
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "222"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-213
+        body: '{"array":[{{int .arrayix0}},{{int .arrayix02}},{{int .arrayix2}}],"boolean":false,"integer":374,"item_id":"{{string .id2}}","null":null,"number":368.0516913520505,"object":{"nested":"ATANg","value":{{int .value12}}},"owner":"{{string .id12}}","string":"h8FtkxEl","timestamp":"2025-09-02T11:28:38Z"}'
+        timestamp: 2025-09-02T11:28:38.040896578Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "82"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:38 GMT
+        body: '{"depth":{{int .depth}},"generated":{"flag":false,"id":"leaf_9344","value":71.72936980355004}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:38.182533653Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756812518
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-213' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --data "{\"array\":[{{int .arrayix0}},{{int .arrayix02}},{{int .arrayix2}}],\"boolean\":false,\"integer\":374,\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":368.0516913520505,\"object\":{\"nested\":\"ATANg\",\"value\":{{int .value12}}},\"owner\":\"{{string .id12}}\",\"string\":\"h8FtkxEl\",\"timestamp\":\"2025-09-02T11:28:38Z\"}"

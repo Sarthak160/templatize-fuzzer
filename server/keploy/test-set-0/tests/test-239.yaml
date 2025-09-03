@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-239
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id27}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "179"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-239
+        body: '{"array":[{{int .arrayix02}},{{int .arrayix1}},{{int .arrayix21}}],"boolean":true,"integer":811,"null":null,"number":535.5894470869782,"object":{"nested":"oSnwQ","value":{{int .value6}}},"string":"HiK3Yby9","timestamp":"{{string .createdat5}}"}'
+        timestamp: 2025-09-02T11:28:40.661826934Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "284"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:40 GMT
+        body: '{"data":{"array":[{{int .arrayix02}},{{int .arrayix1}},{{int .arrayix21}}],"boolean":true,"id":"{{string .id27}}","integer":811,"item_id":"{{string .id2}}","null":null,"number":535.5894470869782,"object":{"nested":"oSnwQ","value":{{int .value6}}},"owner":"{{string .id12}}","string":"HiK3Yby9","timestamp":"{{string .createdat5}}"},"id":"{{string .id27}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:40.801675913Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812520
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id27}} \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-239' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix02}},{{int .arrayix1}},{{int .arrayix21}}],\"boolean\":true,\"integer\":811,\"null\":null,\"number\":535.5894470869782,\"object\":{\"nested\":\"oSnwQ\",\"value\":{{int .value6}}},\"string\":\"HiK3Yby9\",\"timestamp\":\"{{string .createdat5}}\"}"

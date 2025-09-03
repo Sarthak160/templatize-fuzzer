@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-173
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: '{{int .integer3}}'
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-173
+        body: '{"array":[{{int .arrayix1}},{{int .depth}},{{int .arrayix21}}],"boolean":true,"integer":{{int .value16}},"item_id":"{{string .id2}}","null":null,"number":740.7541025008994,"object":{"nested":"g5Pd6","value":21},"owner":"{{string .id12}}","string":"MgmDqfyq","timestamp":"2025-09-02T11:28:34Z"}'
+        timestamp: 2025-09-02T11:28:34.006946859Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "82"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:34 GMT
+        body: '{"depth":{{int .depth}},"generated":{"flag":false,"id":"leaf_9296","value":55.13752658825054}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:34.155242977Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756812514
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-173' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix1}},{{int .depth}},{{int .arrayix21}}],\"boolean\":true,\"integer\":{{int .value16}},\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":740.7541025008994,\"object\":{\"nested\":\"g5Pd6\",\"value\":21},\"owner\":\"{{string .id12}}\",\"string\":\"MgmDqfyq\",\"timestamp\":\"2025-09-02T11:28:34Z\"}"

@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-3
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/create
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "198"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-3
+        body: '{"array":[{{int .arrayix01}},{{int .arrayix12}},{{int .arrayix22}}],"boolean":true,"integer":830,"null":null,"number":475.3807557106602,"object":{"nested":"a1st7","value":55},"owner":"{{string .id5}}","string":"nfiQimJx","timestamp":"{{string .timestamp}}"}'
+        timestamp: 2025-09-02T06:44:59.015919046Z
+    resp:
+        status_code: 201
+        header:
+            Content-Length: "261"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 06:44:59 GMT
+        body: '{"created":true,"data":{"array":[{{int .arrayix01}},{{int .arrayix12}},{{int .arrayix22}}],"boolean":true,"id":"{{string .id7}}","integer":830,"null":null,"number":475.3807557106602,"object":{"nested":"a1st7","value":55},"owner":"user_217","string":"nfiQimJx","timestamp":"{{string .timestamp}}"},"id":"item_412994"}'
+        status_message: Created
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T06:44:59.180962136Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756795499
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/create \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-3' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix01}},{{int .arrayix12}},{{int .arrayix22}}],\"boolean\":true,\"integer\":830,\"null\":null,\"number\":475.3807557106602,\"object\":{\"nested\":\"a1st7\",\"value\":55},\"owner\":\"{{string .id5}}\",\"string\":\"nfiQimJx\",\"timestamp\":\"{{string .timestamp}}\"}"

@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-37
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "223"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-37
+        body: '{"array":[{{int .depth}},{{int .count}},{{int .arrayix12}}],"boolean":true,"integer":656,"item_id":"{{string .id7}}","null":null,"number":159.72375512924643,"object":{"nested":"5j4FK","value":66},"owner":"{{string .id5}}","string":"pJHaXmsv","timestamp":"{{string .createdat}}"}'
+        timestamp: 2025-09-02T06:45:02.443762085Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "81"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 06:45:02 GMT
+        body: '{"depth":0,"generated":{"flag":true,"id":"leaf_7776","value":16.97871065035449}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T06:45:02.603819021Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756795502
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-37' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --data "{\"array\":[{{int .depth}},{{int .count}},{{int .arrayix12}}],\"boolean\":true,\"integer\":656,\"item_id\":\"{{string .id7}}\",\"null\":null,\"number\":159.72375512924643,\"object\":{\"nested\":\"5j4FK\",\"value\":66},\"owner\":\"{{string .id5}}\",\"string\":\"pJHaXmsv\",\"timestamp\":\"{{string .createdat}}\"}"

@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-35
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/create
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "224"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-35
+        body: '{"array":[{{int .arrayix1}},{{int .arrayix02}},{{int .value4}}],"boolean":false,"integer":928,"item_id":"{{string .id9}}","null":null,"number":153.16199229359339,"object":{"nested":"HbmTQ","value":72},"owner":"{{string .id5}}","string":"zZoMqaEm","timestamp":"{{string .timestamp}}"}'
+        timestamp: 2025-09-02T09:53:49.753577729Z
+    resp:
+        status_code: 201
+        header:
+            Content-Length: "287"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 09:53:49 GMT
+        body: '{"created":true,"data":{"array":[{{int .arrayix1}},{{int .arrayix02}},{{int .value4}}],"boolean":false,"id":"{{string .id4}}","integer":928,"item_id":"{{string .id9}}","null":null,"number":153.16199229359339,"object":{"nested":"HbmTQ","value":72},"owner":"{{string .id5}}","string":"zZoMqaEm","timestamp":"{{string .timestamp}}"},"id":"{{string .id4}}"}'
+        status_message: Created
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T09:53:49.935869497Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756806829
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/create \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-35' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix1}},{{int .arrayix02}},{{int .value4}}],\"boolean\":false,\"integer\":928,\"item_id\":\"{{string .id9}}\",\"null\":null,\"number\":153.16199229359339,\"object\":{\"nested\":\"HbmTQ\",\"value\":72},\"owner\":\"{{string .id5}}\",\"string\":\"zZoMqaEm\",\"timestamp\":\"{{string .timestamp}}\"}"

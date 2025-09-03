@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-39
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id1}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "181"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-39
+        body: '{"array":[{{int .depth}},{{int .count}},{{int .arrayix01}}],"boolean":false,"integer":943,"null":null,"number":236.59632323076218,"object":{"nested":"eJ1Hx","value":41},"string":"i98Vw28Q","timestamp":"{{string .createdat}}"}'
+        timestamp: 2025-09-02T06:45:02.645304393Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "287"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 06:45:02 GMT
+        body: '{"data":{"array":[0,1,4],"boolean":false,"id":"item_487687","integer":943,"item_id":"item_412994","null":null,"number":236.59632323076218,"object":{"nested":"eJ1Hx","value":41},"owner":"user_217","string":"i98Vw28Q","timestamp":"2025-09-02T06:45:02Z"},"id":"item_487687","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T06:45:02.805333018Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756795502
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id1}} \
+      --header 'X-Request-Id: test-39' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --data "{\"array\":[{{int .depth}},{{int .count}},{{int .arrayix01}}],\"boolean\":false,\"integer\":943,\"null\":null,\"number\":236.59632323076218,\"object\":{\"nested\":\"eJ1Hx\",\"value\":41},\"string\":\"i98Vw28Q\",\"timestamp\":\"{{string .createdat}}\"}"

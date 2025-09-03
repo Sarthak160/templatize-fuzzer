@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-163
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/create
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "222"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-163
+        body: '{"array":[{{int .arrayix1}},{{int .depth}},{{int .arrayix01}}],"boolean":false,"integer":182,"item_id":"{{string .id2}}","null":null,"number":400.8853797588636,"object":{"nested":"UMi3M","value":{{int .value13}}},"owner":"{{string .id12}}","string":"uP9pyvET","timestamp":"{{string .createdat1}}"}'
+        timestamp: 2025-09-02T11:28:32.999114832Z
+    resp:
+        status_code: 201
+        header:
+            Content-Length: "285"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:32 GMT
+        body: '{"created":true,"data":{"array":[{{int .arrayix1}},{{int .depth}},{{int .arrayix01}}],"boolean":false,"id":"{{string .id25}}","integer":182,"item_id":"{{string .id2}}","null":null,"number":400.8853797588636,"object":{"nested":"UMi3M","value":{{int .value13}}},"owner":"{{string .id12}}","string":"uP9pyvET","timestamp":"{{string .createdat1}}"},"id":"{{string .id25}}"}'
+        status_message: Created
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:33.148036194Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812513
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/create \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-163' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix1}},{{int .depth}},{{int .arrayix01}}],\"boolean\":false,\"integer\":182,\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":400.8853797588636,\"object\":{\"nested\":\"UMi3M\",\"value\":{{int .value13}}},\"owner\":\"{{string .id12}}\",\"string\":\"uP9pyvET\",\"timestamp\":\"{{string .createdat1}}\"}"

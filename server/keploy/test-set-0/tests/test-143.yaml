@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-143
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id30}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "180"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-143
+        body: '{"array":[{{int .arrayix02}},{{int .count}},{{int .arrayix0}}],"boolean":false,"integer":434,"null":null,"number":442.5361753907672,"object":{"nested":"YokoV","value":{{int .value14}}},"string":"fzagmO2d","timestamp":"{{string .timestamp6}}"}'
+        timestamp: 2025-09-02T11:28:30.983651304Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "285"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:30 GMT
+        body: '{"data":{"array":[{{int .arrayix02}},{{int .count}},{{int .arrayix0}}],"boolean":false,"id":"{{string .id30}}","integer":434,"item_id":"{{string .id2}}","null":null,"number":442.5361753907672,"object":{"nested":"YokoV","value":{{int .value14}}},"owner":"{{string .id12}}","string":"fzagmO2d","timestamp":"{{string .timestamp6}}"},"id":"{{string .id30}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:31.136209653Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812511
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id30}} \
+      --header 'X-Request-Id: test-143' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --data "{\"array\":[{{int .arrayix02}},{{int .count}},{{int .arrayix0}}],\"boolean\":false,\"integer\":434,\"null\":null,\"number\":442.5361753907672,\"object\":{\"nested\":\"YokoV\",\"value\":{{int .value14}}},\"string\":\"fzagmO2d\",\"timestamp\":\"{{string .timestamp6}}\"}"

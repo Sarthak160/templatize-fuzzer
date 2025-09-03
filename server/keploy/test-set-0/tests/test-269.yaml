@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-269
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "221"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-269
+        body: '{"array":[{{int .arrayix12}},{{int .depth}},{{int .arrayix21}}],"boolean":true,"integer":157,"item_id":"{{string .id2}}","null":null,"number":662.9045104273835,"object":{"nested":"lqMa7","value":69},"owner":"{{string .id12}}","string":"bJdc6Ija","timestamp":"{{string .timestamp4}}"}'
+        timestamp: 2025-09-02T11:28:43.687241102Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "81"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:43 GMT
+        body: '{"depth":{{int .depth}},"generated":{"flag":true,"id":"leaf_2029","value":52.00453579974831}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:43.822940364Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756812523
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-269' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"array\":[{{int .arrayix12}},{{int .depth}},{{int .arrayix21}}],\"boolean\":true,\"integer\":157,\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":662.9045104273835,\"object\":{\"nested\":\"lqMa7\",\"value\":69},\"owner\":\"{{string .id12}}\",\"string\":\"bJdc6Ija\",\"timestamp\":\"{{string .timestamp4}}\"}"

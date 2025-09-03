@@ -1,0 +1,38 @@
+preScript: ""
+postScript: ""
+template:
+    arrayix0: "8"
+    arrayix1: "2"
+    arrayix01: "7"
+    arrayix2: "0"
+    arrayix02: "4"
+    arrayix03: "3"
+    arrayix21: "9"
+    arrayix22: "6"
+    count: "1"
+    createdat: "2025-09-02T09:53:48Z"
+    createdat1: "2025-09-02T09:53:51Z"
+    createdat2: "2025-09-02T09:53:46Z"
+    createdat3: "2025-09-02T09:53:47Z"
+    createdat4: "2025-09-02T09:53:52Z"
+    id: item_330813
+    id1: item_186057
+    id2: item_402816
+    id3: item_618348
+    id4: item_935392
+    id5: user_236
+    id6: item_310299
+    id7: item_449726
+    id8: item_856021
+    id9: item_933862
+    integer: "91"
+    timestamp: "2025-09-02T09:53:49Z"
+    timestamp1: "2025-09-02T09:53:50Z"
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.1lyWqjTDR8O48QYSK3eH.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+    value: "98"
+    value1: "66"
+    value2: "43"
+    value3: "97"
+    value4: "5"
+mockRegistry: null
+metadata: {}

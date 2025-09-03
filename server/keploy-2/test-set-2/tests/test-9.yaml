@@ -1,0 +1,44 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-9
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/auth
+        header:
+            Accept-Encoding: gzip
+            Content-Length: "54"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-9
+        body: '{"password":"pass_VBop8X0MaS","username":"user_WSPfr"}'
+        timestamp: 2025-09-02T06:44:59.620488145Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "176"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 06:44:59 GMT
+        body: '{"expiresIn":3600,"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.OI48e1gX2Pyf5AlHbK1W.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c","user":{"id":"user_476","name":"user_WSPfr"}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T06:44:59.784320472Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756795499
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/auth \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-9' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --data "{\"password\":\"pass_VBop8X0MaS\",\"username\":\"user_WSPfr\"}"

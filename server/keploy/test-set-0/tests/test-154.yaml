@@ -1,0 +1,43 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-154
+spec:
+    metadata: {}
+    req:
+        method: GET
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/profile
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-154
+        body: ""
+        timestamp: 2025-09-02T11:28:32.092415255Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "140"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:32 GMT
+        body: '{"createdAt":"{{string .createdat1}}","id":"user_555","name":"Test User","preferences":{"language":"en","notifications":true,"theme":"dark"}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:32.242136229Z
+    objects: []
+    assertions:
+        noise:
+            body.createdAt: []
+            header.Date: []
+    created: 1756812512
+curl: |
+    curl --request GET \
+      --url http://localhost:8080/profile \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-154' \
+      --header 'Accept-Encoding: gzip' \

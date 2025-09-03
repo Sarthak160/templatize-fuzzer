@@ -3,47 +3,46 @@ version: api.keploy.io/v1beta1
 kind: Http
 name: test-15
 spec:
-    metadata: {}
-    req:
-        method: PUT
-        proto_major: 1
-        proto_minor: 1
-        url: http://localhost:8080/update/item_848350
-        header:
-            Accept-Encoding: gzip
-            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
-            Content-Length: "180"
-            Content-Type: application/json
-            Host: localhost:8080
-            User-Agent: Go-http-client/1.1
-            X-Request-Id: test-15
-        body: '{"array":[8,2,1],"boolean":true,"integer":135,"null":null,"number":122.39573167946926,"object":{"nested":"ujGpK","value":76},"string":"3f7CQOAu","timestamp":"2025-09-01T12:16:59Z"}'
-        timestamp: 2025-09-01T12:16:59.87334974Z
-    resp:
-        status_code: 200
-        header:
-            Content-Length: "286"
-            Content-Type: application/json
-            Date: Mon, 01 Sep 2025 12:16:59 GMT
-        body: |
-            {"data":{"array":[8,2,1],"boolean":true,"id":"item_848350","integer":135,"item_id":"item_765436","null":null,"number":122.39573167946926,"object":{"nested":"ujGpK","value":76},"owner":"user_223","string":"3f7CQOAu","timestamp":"2025-09-01T12:16:59Z"},"id":"item_848350","updated":true}
-        status_message: OK
-        proto_major: 0
-        proto_minor: 0
-        timestamp: 2025-09-01T12:16:59.985303313Z
-    objects: []
-    assertions:
-        noise:
-            body.data.timestamp: []
-            header.Date: []
-    created: 1756729019
+  metadata: {}
+  req:
+    method: PUT
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:8080/update/{{string .id7}}
+    header:
+      Accept-Encoding: gzip
+      Authorization: Bearer {{string .token}}
+      Content-Length: "178"
+      Content-Type: application/json
+      Host: localhost:8080
+      User-Agent: Go-http-client/1.1
+      X-Request-Id: test-15
+    body: '{"array":[{{int .arrayix2}},{{int .arrayix11}},{{int .arrayix21}}],"boolean":true,"integer":960,"null":null,"number":592.338252264053,"object":{"nested":"LaZqy","value":{{int .value10}}},"string":"v0JyRivT","timestamp":"{{string .timestamp12}}"}'
+    timestamp: 2025-09-02T11:28:18.082860577Z
+  resp:
+    status_code: 200
+    header:
+      Content-Length: "283"
+      Content-Type: application/json
+      Date: Tue, 02 Sep 2025 11:28:18 GMT
+    body: '{"data":{"array":[{{int .arrayix2}},{{int .arrayix11}},{{int .arrayix21}}],"boolean":true,"id":"{{string .id7}}","integer":960,"item_id":"{{string .id}}","null":null,"number":592.338252264053,"object":{"nested":"LaZqy","value":{{int .value10}}},"owner":"{{string .id21}}","string":"v0JyRivT","timestamp":"{{string .timestamp12}}"},"id":"{{string .id7}}","updated":true}'
+    status_message: OK
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2025-09-02T11:28:18.250805096Z
+  objects: []
+  assertions:
+    noise:
+      body.data.timestamp: []
+      header.Date: []
+  created: 1756812498
 curl: |-
-    curl --request PUT \
-      --url http://localhost:8080/update/item_848350 \
-      --header 'Accept-Encoding: gzip' \
-      --header 'Host: localhost:8080' \
-      --header 'User-Agent: Go-http-client/1.1' \
-      --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
-      --header 'Content-Type: application/json' \
-      --header 'X-Request-Id: test-15' \
-      --data "{\"array\":[8,2,1],\"boolean\":true,\"integer\":135,\"null\":null,\"number\":122.39573167946926,\"object\":{\"nested\":\"ujGpK\",\"value\":76},\"string\":\"3f7CQOAu\",\"timestamp\":\"2025-09-01T12:16:59Z\"}"
+  curl --request PUT \
+    --url http://localhost:8080/update/item_759837 \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.zKvOvcfLClRUKW2oWMIn.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
+    --header 'Content-Type: application/json' \
+    --header 'X-Request-Id: test-15' \
+    --header 'Accept-Encoding: gzip' \
+    --header 'Host: localhost:8080' \
+    --header 'User-Agent: Go-http-client/1.1' \
+    --data "{\"array\":[4,2,3],\"boolean\":true,\"integer\":960,\"null\":null,\"number\":592.338252264053,\"object\":{\"nested\":\"LaZqy\",\"value\":16},\"string\":\"v0JyRivT\",\"timestamp\":\"2025-09-02T11:28:18Z\"}"

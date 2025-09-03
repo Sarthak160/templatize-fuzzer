@@ -3,43 +3,42 @@ version: api.keploy.io/v1beta1
 kind: Http
 name: test-28
 spec:
-    metadata: {}
-    req:
-        method: GET
-        proto_major: 1
-        proto_minor: 1
-        url: http://localhost:8080/list
-        header:
-            Accept-Encoding: gzip
-            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
-            Host: localhost:8080
-            User-Agent: Go-http-client/1.1
-            X-Request-Id: test-28
-        body: ""
-        timestamp: 2025-09-01T12:17:01.182280755Z
-    resp:
-        status_code: 200
-        header:
-            Content-Length: "292"
-            Content-Type: application/json
-            Date: Mon, 01 Sep 2025 12:17:01 GMT
-        body: |
-            {"count":1,"items":[{"data":{"array":[2,5,6],"boolean":true,"id":"item_766309","integer":621,"item_id":"item_765436","null":null,"number":928.9617555104907,"object":{"nested":"jsO7H","value":59},"owner":"user_223","string":"hA62oGba","timestamp":"2025-09-01T12:17:01Z"},"id":"item_766309"}]}
-        status_message: OK
-        proto_major: 0
-        proto_minor: 0
-        timestamp: 2025-09-01T12:17:01.296127422Z
-    objects: []
-    assertions:
-        noise:
-            body.items.data.timestamp: []
-            header.Date: []
-    created: 1756729021
+  metadata: {}
+  req:
+    method: GET
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:8080/list
+    header:
+      Accept-Encoding: gzip
+      Authorization: Bearer {{string .token}}
+      Host: localhost:8080
+      User-Agent: Go-http-client/1.1
+      X-Request-Id: test-28
+    body: ""
+    timestamp: 2025-09-02T11:28:19.392402145Z
+  resp:
+    status_code: 200
+    header:
+      Content-Length: "293"
+      Content-Type: application/json
+      Date: Tue, 02 Sep 2025 11:28:19 GMT
+    body: '{"count":{{int .count}},"items":[{"data":{"array":[{{int .depth}},{{int .arrayix1}},{{int .arrayix1}}],"boolean":false,"id":"{{string .id12}}","integer":{{int .integer2}},"item_id":"{{string .id}}","null":null,"number":181.54539828144755,"object":{"nested":"9A0Ti","value":22},"owner":"{{string .id21}}","string":"s8AY17WG","timestamp":"{{string .createdat7}}"},"id":"{{string .id12}}"}]}'
+    status_message: OK
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2025-09-02T11:28:19.559204134Z
+  objects: []
+  assertions:
+    noise:
+      body.items.data.timestamp: []
+      header.Date: []
+  created: 1756812499
 curl: |
-    curl --request GET \
-      --url http://localhost:8080/list \
-      --header 'X-Request-Id: test-28' \
-      --header 'Accept-Encoding: gzip' \
-      --header 'Host: localhost:8080' \
-      --header 'User-Agent: Go-http-client/1.1' \
-      --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
+  curl --request GET \
+    --url http://localhost:8080/list \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.zKvOvcfLClRUKW2oWMIn.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
+    --header 'X-Request-Id: test-28' \
+    --header 'Accept-Encoding: gzip' \
+    --header 'Host: localhost:8080' \
+    --header 'User-Agent: Go-http-client/1.1' \

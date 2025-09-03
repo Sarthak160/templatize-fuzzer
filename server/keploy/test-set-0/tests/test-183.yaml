@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-183
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id23}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "180"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-183
+        body: '{"array":[{{int .arrayix01}},{{int .arrayix01}},{{int .depth}}],"boolean":false,"integer":138,"null":null,"number":340.7822493170183,"object":{"nested":"Wod4Y","value":{{int .value17}}},"string":"ChkaNEgT","timestamp":"{{string .timestamp11}}"}'
+        timestamp: 2025-09-02T11:28:35.014989148Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "285"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:35 GMT
+        body: '{"data":{"array":[{{int .arrayix01}},{{int .arrayix01}},{{int .depth}}],"boolean":false,"id":"{{string .id23}}","integer":138,"item_id":"{{string .id2}}","null":null,"number":340.7822493170183,"object":{"nested":"Wod4Y","value":{{int .value17}}},"owner":"{{string .id12}}","string":"ChkaNEgT","timestamp":"{{string .timestamp11}}"},"id":"{{string .id23}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:35.162325661Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812515
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id23}} \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-183' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"array\":[{{int .arrayix01}},{{int .arrayix01}},{{int .depth}}],\"boolean\":false,\"integer\":138,\"null\":null,\"number\":340.7822493170183,\"object\":{\"nested\":\"Wod4Y\",\"value\":{{int .value17}}},\"string\":\"ChkaNEgT\",\"timestamp\":\"{{string .timestamp11}}\"}"

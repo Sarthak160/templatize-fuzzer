@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-53
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "222"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-53
+        body: '{"array":[{{int .depth}},{{int .arrayix02}},{{int .arrayix12}}],"boolean":false,"integer":429,"item_id":"{{string .id2}}","null":null,"number":267.3415668983353,"object":{"nested":"oycDE","value":13},"owner":"{{string .id12}}","string":"vYTchzC7","timestamp":"{{string .timestamp8}}"}'
+        timestamp: 2025-09-02T11:28:21.91222317Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "81"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:21 GMT
+        body: '{"depth":{{int .depth}},"generated":{"flag":true,"id":"leaf_7009","value":21.98452528453727}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:22.073669511Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756812502
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-53' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"array\":[{{int .depth}},{{int .arrayix02}},{{int .arrayix12}}],\"boolean\":false,\"integer\":429,\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":267.3415668983353,\"object\":{\"nested\":\"oycDE\",\"value\":13},\"owner\":\"{{string .id12}}\",\"string\":\"vYTchzC7\",\"timestamp\":\"{{string .timestamp8}}\"}"

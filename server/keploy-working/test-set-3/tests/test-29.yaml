@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-29
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "224"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-29
+        body: '{"array":[{{int .arrayix2}},{{int .arrayix03}},{{int .arrayix03}}],"boolean":false,"integer":403,"item_id":"{{string .id9}}","null":null,"number":183.56527090798346,"object":{"nested":"Umopp","value":73},"owner":"{{string .id5}}","string":"hVJzPbdv","timestamp":"2025-09-02T09:53:49Z"}'
+        timestamp: 2025-09-02T09:53:49.148175022Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "82"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 09:53:49 GMT
+        body: '{"depth":{{int .arrayix2}},"generated":{"flag":false,"id":"leaf_3393","value":97.56738714472922}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T09:53:49.332205763Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756806829
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-29' \
+      --data "{\"array\":[{{int .arrayix2}},{{int .arrayix03}},{{int .arrayix03}}],\"boolean\":false,\"integer\":403,\"item_id\":\"{{string .id9}}\",\"null\":null,\"number\":183.56527090798346,\"object\":{\"nested\":\"Umopp\",\"value\":73},\"owner\":\"{{string .id5}}\",\"string\":\"hVJzPbdv\",\"timestamp\":\"2025-09-02T09:53:49Z\"}"

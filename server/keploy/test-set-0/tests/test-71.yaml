@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-71
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id34}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "179"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-71
+        body: '{"array":[{{int .count}},{{int .arrayix01}},{{int .count}}],"boolean":false,"integer":107,"null":null,"number":781.012599221952,"object":{"nested":"P7vDR","value":{{int .value7}}},"string":"3bugq7f1","timestamp":"{{string .createdat7}}"}'
+        timestamp: 2025-09-02T11:28:23.72670487Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "282"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:23 GMT
+        body: '{"data":{"array":[{{int .count}},{{int .arrayix01}},{{int .count}}],"boolean":false,"id":"{{string .id34}}","integer":107,"item_id":"{{string .id2}}","null":null,"number":781.012599221952,"object":{"nested":"P7vDR","value":{{int .value7}}},"owner":"{{string .id12}}","string":"3bugq7f1","timestamp":"{{string .createdat7}}"},"id":"{{string .id34}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:23.885959364Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812503
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id34}} \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-71' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"array\":[{{int .count}},{{int .arrayix01}},{{int .count}}],\"boolean\":false,\"integer\":107,\"null\":null,\"number\":781.012599221952,\"object\":{\"nested\":\"P7vDR\",\"value\":{{int .value7}}},\"string\":\"3bugq7f1\",\"timestamp\":\"{{string .createdat7}}\"}"

@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-45
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "221"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-45
+        body: '{"array":[{{int .count}},{{int .arrayix21}},{{int .arrayix1}}],"boolean":true,"integer":665,"item_id":"{{string .id3}}","null":null,"number":217.56101467250554,"object":{"nested":"lxlGA","value":45},"owner":"{{string .id6}}","string":"EKDsyJcQ","timestamp":"{{string .timestamp}}"}'
+        timestamp: 2025-09-01T20:35:38.950016883Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "82"
+            Content-Type: application/json
+            Date: Mon, 01 Sep 2025 20:35:38 GMT
+        body: '{"depth":0,"generated":{"flag":false,"id":"leaf_3622","value":47.17089460219086}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-01T20:35:39.1180151Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756758939
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-45' \
+      --data "{\"array\":[{{int .count}},{{int .arrayix21}},{{int .arrayix1}}],\"boolean\":true,\"integer\":665,\"item_id\":\"{{string .id3}}\",\"null\":null,\"number\":217.56101467250554,\"object\":{\"nested\":\"lxlGA\",\"value\":45},\"owner\":\"{{string .id6}}\",\"string\":\"EKDsyJcQ\",\"timestamp\":\"{{string .timestamp}}\"}"

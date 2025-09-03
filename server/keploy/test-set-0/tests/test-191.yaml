@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-191
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id37}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "179"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-191
+        body: '{"array":[{{int .arrayix12}},{{int .arrayix21}},{{int .arrayix21}}],"boolean":true,"integer":420,"null":null,"number":51.91047319470987,"object":{"nested":"Wsv7u","value":{{int .value9}}},"string":"p1tv5K6u","timestamp":"{{string .timestamp11}}"}'
+        timestamp: 2025-09-02T11:28:35.823179341Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "284"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:35 GMT
+        body: '{"data":{"array":[{{int .arrayix12}},{{int .arrayix21}},{{int .arrayix21}}],"boolean":true,"id":"{{string .id37}}","integer":420,"item_id":"{{string .id2}}","null":null,"number":51.91047319470987,"object":{"nested":"Wsv7u","value":{{int .value9}}},"owner":"{{string .id12}}","string":"p1tv5K6u","timestamp":"{{string .timestamp11}}"},"id":"{{string .id37}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:35.968472163Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812515
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id37}} \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-191' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --data "{\"array\":[{{int .arrayix12}},{{int .arrayix21}},{{int .arrayix21}}],\"boolean\":true,\"integer\":420,\"null\":null,\"number\":51.91047319470987,\"object\":{\"nested\":\"Wsv7u\",\"value\":{{int .value9}}},\"string\":\"p1tv5K6u\",\"timestamp\":\"{{string .timestamp11}}\"}"

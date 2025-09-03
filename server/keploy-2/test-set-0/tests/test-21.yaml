@@ -1,0 +1,46 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-21
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/chain
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "221"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-21
+        body: '{"array":[{{int .arrayix0}},{{int .arrayix11}},{{int .arrayix0}}],"boolean":false,"integer":852,"item_id":"{{string .id3}}","null":null,"number":310.8502326172983,"object":{"nested":"RI8k7","value":86},"owner":"{{string .id6}}","string":"csz7elHB","timestamp":"{{string .createdat}}"}'
+        timestamp: 2025-09-01T20:35:36.532144189Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "82"
+            Content-Type: application/json
+            Date: Mon, 01 Sep 2025 20:35:36 GMT
+        body: '{"depth":0,"generated":{"flag":true,"id":"leaf_7695","value":35.898542301374256}}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-01T20:35:36.700165058Z
+    objects: []
+    assertions:
+        noise:
+            header.Date: []
+    created: 1756758936
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/chain \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-21' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --data "{\"array\":[{{int .arrayix0}},{{int .arrayix11}},{{int .arrayix0}}],\"boolean\":false,\"integer\":852,\"item_id\":\"{{string .id3}}\",\"null\":null,\"number\":310.8502326172983,\"object\":{\"nested\":\"RI8k7\",\"value\":86},\"owner\":\"{{string .id6}}\",\"string\":\"csz7elHB\",\"timestamp\":\"{{string .createdat}}\"}"

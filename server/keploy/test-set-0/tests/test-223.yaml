@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-223
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id28}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "179"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-223
+        body: '{"array":[{{int .arrayix01}},{{int .count}},{{int .arrayix21}}],"boolean":false,"integer":11,"null":null,"number":984.7498300954551,"object":{"nested":"JDIyj","value":88},"string":"PD8RphV7","timestamp":"{{string .timestamp7}}"}'
+        timestamp: 2025-09-02T11:28:39.049337601Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "284"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:39 GMT
+        body: '{"data":{"array":[{{int .arrayix01}},{{int .count}},{{int .arrayix21}}],"boolean":false,"id":"{{string .id28}}","integer":11,"item_id":"{{string .id2}}","null":null,"number":984.7498300954551,"object":{"nested":"JDIyj","value":88},"owner":"{{string .id12}}","string":"PD8RphV7","timestamp":"{{string .timestamp7}}"},"id":"{{string .id28}}","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:39.189471325Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812519
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id28}} \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-223' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"array\":[{{int .arrayix01}},{{int .count}},{{int .arrayix21}}],\"boolean\":false,\"integer\":11,\"null\":null,\"number\":984.7498300954551,\"object\":{\"nested\":\"JDIyj\",\"value\":88},\"string\":\"PD8RphV7\",\"timestamp\":\"{{string .timestamp7}}\"}"

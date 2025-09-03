@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-23
+spec:
+    metadata: {}
+    req:
+        method: PUT
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/update/{{string .id8}}
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "180"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-23
+        body: '{"array":[{{int .count}},{{int .arrayix21}},{{int .arrayix1}}],"boolean":false,"integer":215,"null":null,"number":479.5748799470252,"object":{"nested":"kFWoD","value":{{int .value}}},"string":"cmKvm4Cy","timestamp":"{{string .timestamp2}}"}'
+        timestamp: 2025-09-02T06:45:01.031992141Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "286"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 06:45:01 GMT
+        body: '{"data":{"array":[1,2,9],"boolean":false,"id":"item_477834","integer":215,"item_id":"item_412994","null":null,"number":479.5748799470252,"object":{"nested":"kFWoD","value":{{int .value}}},"owner":"user_217","string":"cmKvm4Cy","timestamp":"{{string .timestamp2}}"},"id":"item_477834","updated":true}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T06:45:01.193259281Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756795501
+curl: |-
+    curl --request PUT \
+      --url http://localhost:8080/update/{{string .id8}} \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-23' \
+      --header 'Accept-Encoding: gzip' \
+      --data "{\"array\":[{{int .count}},{{int .arrayix21}},{{int .arrayix1}}],\"boolean\":false,\"integer\":215,\"null\":null,\"number\":479.5748799470252,\"object\":{\"nested\":\"kFWoD\",\"value\":{{int .value}}},\"string\":\"cmKvm4Cy\",\"timestamp\":\"{{string .timestamp2}}\"}"

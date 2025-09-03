@@ -1,0 +1,43 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-100
+spec:
+    metadata: {}
+    req:
+        method: GET
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/list
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-100
+        body: ""
+        timestamp: 2025-09-02T11:28:26.649689759Z
+    resp:
+        status_code: 200
+        header:
+            Content-Length: "292"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:26 GMT
+        body: '{"count":{{int .count}},"items":[{"data":{"array":[{{int .count}},{{int .arrayix21}},{{int .arrayix12}}],"boolean":true,"id":"{{string .id9}}","integer":475,"item_id":"{{string .id2}}","null":null,"number":26.735983745017844,"object":{"nested":"dclgw","value":32},"owner":"{{string .id12}}","string":"gv0QZwPj","timestamp":"{{string .timestamp3}}"},"id":"{{string .id9}}"}]}'
+        status_message: OK
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:26.806153065Z
+    objects: []
+    assertions:
+        noise:
+            body.items.data.timestamp: []
+            header.Date: []
+    created: 1756812506
+curl: |
+    curl --request GET \
+      --url http://localhost:8080/list \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Host: localhost:8080' \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-100' \
+      --header 'Accept-Encoding: gzip' \

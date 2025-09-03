@@ -1,0 +1,47 @@
+version: api.keploy.io/v1beta1
+kind: Http
+name: test-251
+spec:
+    metadata: {}
+    req:
+        method: POST
+        proto_major: 1
+        proto_minor: 1
+        url: http://localhost:8080/create
+        header:
+            Accept-Encoding: gzip
+            Authorization: Bearer {{string .token}}
+            Content-Length: "221"
+            Content-Type: application/json
+            Host: localhost:8080
+            User-Agent: Go-http-client/1.1
+            X-Request-Id: test-251
+        body: '{"array":[{{int .depth}},{{int .arrayix1}},{{int .arrayix2}}],"boolean":true,"integer":706,"item_id":"{{string .id2}}","null":null,"number":510.7347187139838,"object":{"nested":"Fg8bC","value":79},"owner":"{{string .id12}}","string":"9EaWOVN2","timestamp":"{{string .timestamp10}}"}'
+        timestamp: 2025-09-02T11:28:41.871944851Z
+    resp:
+        status_code: 201
+        header:
+            Content-Length: "284"
+            Content-Type: application/json
+            Date: Tue, 02 Sep 2025 11:28:41 GMT
+        body: '{"created":true,"data":{"array":[{{int .depth}},{{int .arrayix1}},{{int .arrayix2}}],"boolean":true,"id":"{{string .id18}}","integer":706,"item_id":"{{string .id2}}","null":null,"number":510.7347187139838,"object":{"nested":"Fg8bC","value":79},"owner":"{{string .id12}}","string":"9EaWOVN2","timestamp":"{{string .timestamp10}}"},"id":"{{string .id18}}"}'
+        status_message: Created
+        proto_major: 0
+        proto_minor: 0
+        timestamp: 2025-09-02T11:28:42.010557507Z
+    objects: []
+    assertions:
+        noise:
+            body.data.timestamp: []
+            header.Date: []
+    created: 1756812522
+curl: |-
+    curl --request POST \
+      --url http://localhost:8080/create \
+      --header 'User-Agent: Go-http-client/1.1' \
+      --header 'X-Request-Id: test-251' \
+      --header 'Accept-Encoding: gzip' \
+      --header 'Authorization: Bearer {{string .token}}' \
+      --header 'Content-Type: application/json' \
+      --header 'Host: localhost:8080' \
+      --data "{\"array\":[{{int .depth}},{{int .arrayix1}},{{int .arrayix2}}],\"boolean\":true,\"integer\":706,\"item_id\":\"{{string .id2}}\",\"null\":null,\"number\":510.7347187139838,\"object\":{\"nested\":\"Fg8bC\",\"value\":79},\"owner\":\"{{string .id12}}\",\"string\":\"9EaWOVN2\",\"timestamp\":\"{{string .timestamp10}}\"}"

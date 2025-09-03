@@ -3,47 +3,46 @@ version: api.keploy.io/v1beta1
 kind: Http
 name: test-7
 spec:
-    metadata: {}
-    req:
-        method: PUT
-        proto_major: 1
-        proto_minor: 1
-        url: http://localhost:8080/update/item_765436
-        header:
-            Accept-Encoding: gzip
-            Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
-            Content-Length: "178"
-            Content-Type: application/json
-            Host: localhost:8080
-            User-Agent: Go-http-client/1.1
-            X-Request-Id: test-7
-        body: '{"array":[0,3,8],"boolean":true,"integer":998,"null":null,"number":507.236187974116,"object":{"nested":"0jwRH","value":49},"string":"KxZgUc4z","timestamp":"2025-09-01T12:16:59Z"}'
-        timestamp: 2025-09-01T12:16:59.067225236Z
-    resp:
-        status_code: 200
-        header:
-            Content-Length: "260"
-            Content-Type: application/json
-            Date: Mon, 01 Sep 2025 12:16:59 GMT
-        body: |
-            {"data":{"array":[0,3,8],"boolean":true,"id":"item_765436","integer":998,"null":null,"number":507.236187974116,"object":{"nested":"0jwRH","value":49},"owner":"user_223","string":"KxZgUc4z","timestamp":"2025-09-01T12:16:59Z"},"id":"item_765436","updated":true}
-        status_message: OK
-        proto_major: 0
-        proto_minor: 0
-        timestamp: 2025-09-01T12:16:59.1807206Z
-    objects: []
-    assertions:
-        noise:
-            body.data.timestamp: []
-            header.Date: []
-    created: 1756729019
+  metadata: {}
+  req:
+    method: PUT
+    proto_major: 1
+    proto_minor: 1
+    url: http://localhost:8080/update/{{string .id}}
+    header:
+      Accept-Encoding: gzip
+      Authorization: Bearer {{string .token}}
+      Content-Length: "181"
+      Content-Type: application/json
+      Host: localhost:8080
+      User-Agent: Go-http-client/1.1
+      X-Request-Id: test-7
+    body: '{"array":[{{int .arrayix01}},{{int .arrayix12}},{{int .arrayix01}}],"boolean":false,"integer":764,"null":null,"number":318.01557416250427,"object":{"nested":"J9EEM","value":74},"string":"8D0jyVFt","timestamp":"{{string .timestamp15}}"}'
+    timestamp: 2025-09-02T11:28:17.2771918Z
+  resp:
+    status_code: 200
+    header:
+      Content-Length: "261"
+      Content-Type: application/json
+      Date: Tue, 02 Sep 2025 11:28:17 GMT
+    body: '{"data":{"array":[{{int .arrayix01}},{{int .arrayix12}},{{int .arrayix01}}],"boolean":false,"id":"{{string .id}}","integer":764,"null":null,"number":318.01557416250427,"object":{"nested":"J9EEM","value":74},"owner":"{{string .id21}}","string":"8D0jyVFt","timestamp":"{{string .timestamp15}}"},"id":"{{string .id}}","updated":true}'
+    status_message: OK
+    proto_major: 0
+    proto_minor: 0
+    timestamp: 2025-09-02T11:28:17.444722438Z
+  objects: []
+  assertions:
+    noise:
+      body.data.timestamp: []
+      header.Date: []
+  created: 1756812497
 curl: |-
-    curl --request PUT \
-      --url http://localhost:8080/update/item_765436 \
-      --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.qbo22jkmhbhrxvl7wvJQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
-      --header 'Content-Type: application/json' \
-      --header 'X-Request-Id: test-7' \
-      --header 'Accept-Encoding: gzip' \
-      --header 'Host: localhost:8080' \
-      --header 'User-Agent: Go-http-client/1.1' \
-      --data "{\"array\":[0,3,8],\"boolean\":true,\"integer\":998,\"null\":null,\"number\":507.236187974116,\"object\":{\"nested\":\"0jwRH\",\"value\":49},\"string\":\"KxZgUc4z\",\"timestamp\":\"2025-09-01T12:16:59Z\"}"
+  curl --request PUT \
+    --url http://localhost:8080/update/item_82175 \
+    --header 'Accept-Encoding: gzip' \
+    --header 'Host: localhost:8080' \
+    --header 'User-Agent: Go-http-client/1.1' \
+    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.zKvOvcfLClRUKW2oWMIn.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' \
+    --header 'Content-Type: application/json' \
+    --header 'X-Request-Id: test-7' \
+    --data "{\"array\":[6,7,6],\"boolean\":false,\"integer\":764,\"null\":null,\"number\":318.01557416250427,\"object\":{\"nested\":\"J9EEM\",\"value\":74},\"string\":\"8D0jyVFt\",\"timestamp\":\"2025-09-02T11:28:17Z\"}"
