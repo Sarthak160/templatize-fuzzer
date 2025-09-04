@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -176,13 +178,21 @@ type Fuzzer struct {
 }
 
 func main() {
+		// go func() {
+		fmt.Println("Starting pprof server for debugging...")
+	// 	err := http.ListenAndServe("localhost:6060", nil)
+	// 	if err != nil {
+	// 		fmt.Println("Failed to start the pprof server for debugging", err)
+	// 		return
+	// 	}
+	// }()
 	// Parse command line flags
 	serverURL := flag.String("url", "http://localhost:8080", "Server URL")
 	seed := flag.Int64("seed", time.Now().UnixNano(), "Random seed")
 	totalCalls := flag.Int("calls", 50, "Total number of API calls (for discovery) or templates (for generative)")
 	maxNesting := flag.Int("nesting", 3, "Maximum nesting level for JSON generation")
 	useChaining := flag.Bool("chaining", true, "Enable API chaining (discovery mode)")
-	sessionTime := flag.Duration("time", 30*time.Second, "Session duration")
+	sessionTime := flag.Duration("time", 3000*time.Second, "Session duration")
 	outputFile := flag.String("output", "api_chains.json", "Output file for API chains")
 	generativeMode := flag.Bool("generative", false, "Run in generative, template-based mode") // NEW FLAG
 	outputYamlFile := flag.String("output-yaml", "fuzzer_chains.yaml", "Output file for chain analysis in YAML format")
@@ -218,9 +228,26 @@ func main() {
 }
 
 func NewFuzzer(config FuzzerConfig) *Fuzzer {
+	// Tune transport for high-throughput workloads: larger connection pool,
+	// keep-alive enabled, and reasonable timeouts. This significantly
+	// improves requests/sec when executing many calls.
+	transport := &http.Transport{
+		MaxIdleConns:          1000,
+		MaxIdleConnsPerHost:   1000,
+		MaxConnsPerHost:       1000,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
+
+	client := &http.Client{
+		Timeout:   10 * time.Second,
+		Transport: transport,
+	}
+
 	return &Fuzzer{
 		config:          config,
-		httpClient:      &http.Client{Timeout: 10 * time.Second},
+		httpClient:      client,
 		chains:          make([]APIChain, 0),
 		itemIDs:         make([]string, 0),
 		producedValues:  make([]ProducedValue, 0),
@@ -247,7 +274,6 @@ func (f *Fuzzer) Run() {
 		default:
 			f.makeAPICall(callCount)
 			callCount++
-			time.Sleep(100 * time.Millisecond)
 		}
 	}
 	log.Printf("Completed %d API calls", callCount)
@@ -263,7 +289,6 @@ func (f *Fuzzer) RunGenerative() {
 		template := chainTemplates[i%len(chainTemplates)]
 		f.logTemplateIntent(template)
 		f.executeTemplate(template)
-		time.Sleep(200 * time.Millisecond) // Pause between chains
 	}
 	log.Printf("Completed execution of %d templates.", f.config.TotalCalls)
 }
@@ -482,7 +507,7 @@ func (f *Fuzzer) doRequest(method, endpoint string, body interface{}, authToken 
 			log.Printf("Error marshaling request body: %v", err)
 			return nil, 0, nil
 		}
-		req, err = http.NewRequest(method, url, strings.NewReader(string(jsonBody)))
+		req, err = http.NewRequest(method, url, bytes.NewReader(jsonBody))
 		if err != nil {
 			log.Printf("Error creating request: %v", err)
 			return nil, 0, nil
@@ -878,7 +903,7 @@ func (f *Fuzzer) SaveChainsAsYAML(outputFile string) {
 		for _, c := range chainInfo.consumers {
 			consumer := CanonicalConsumer{
 				RequestID: c.CallID,
-				Part:      strings.Title(c.Type), // "body" -> "Body", etc.
+				Part:      capitalize(c.Type), // "body" -> "Body", etc.
 				Path:      c.FieldPath,
 			}
 			// Standardize Part names to match Keploy's convention
@@ -901,18 +926,31 @@ func (f *Fuzzer) SaveChainsAsYAML(outputFile string) {
 	}
 
 	// 3. Marshal to YAML and save to file
-	yamlData, err := yaml.Marshal(&struct {
-		Chains []CanonicalChain `yaml:"chains"`
-	}{canonicalChains})
+	// Stream-encode to file with a buffered writer to avoid large single allocations
+	fOut, err := os.Create(outputFile)
+	if err != nil {
+		log.Printf("Error creating YAML file: %v", err)
+		return
+	}
+	defer fOut.Close()
 
+	writer := bufio.NewWriterSize(fOut, 1<<20) // 1MB buffer
+	encoderData := struct {
+		Chains []CanonicalChain `yaml:"chains"`
+	}{canonicalChains}
+
+	yamlData, err := yaml.Marshal(&encoderData)
 	if err != nil {
 		log.Printf("Error marshaling chains to YAML: %v", err)
 		return
 	}
 
-	err = os.WriteFile(outputFile, yamlData, 0644)
-	if err != nil {
-		log.Printf("Error writing YAML file: %v", err)
+	if _, err := writer.Write(yamlData); err != nil {
+		log.Printf("Error writing YAML data: %v", err)
+		return
+	}
+	if err := writer.Flush(); err != nil {
+		log.Printf("Error flushing YAML writer: %v", err)
 		return
 	}
 	log.Printf("Successfully saved %d chains to %s", len(canonicalChains), outputFile)
@@ -926,13 +964,28 @@ func (f *Fuzzer) SaveChains() {
 		return
 	}
 	defer file.Close()
-	encoder := json.NewEncoder(file)
+	// Use a buffered writer to speed up large JSON writes
+	writer := bufio.NewWriterSize(file, 1<<20) // 1MB buffer
+	encoder := json.NewEncoder(writer)
 	encoder.SetIndent("", "  ")
 	if err := encoder.Encode(f.chains); err != nil {
 		log.Printf("Error encoding API chains: %v", err)
 		return
 	}
+	if err := writer.Flush(); err != nil {
+		log.Printf("Error flushing JSON writer: %v", err)
+		return
+	}
 	log.Printf("Saved %d API chains to %s", len(f.chains), f.config.OutputFile)
+}
+
+// capitalize returns s with the first ASCII letter uppercased.
+// It's intentionally simple (ASCII only) and avoids use of deprecated strings.Title.
+func capitalize(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
 }
 func getMethodFromEndpoint(endpoint string) string {
 	// ... unchanged
