@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"http-api-fuzzer/internal"
@@ -175,11 +177,14 @@ type Fuzzer struct {
 	fieldCounters   map[string]int
 	valueToVariable map[string]string
 	fieldValueMap   map[string]map[string]string
+	// concurrency controls
+	mu            sync.Mutex
+	atomicCounter int64
 }
 
 func main() {
-		// go func() {
-		fmt.Println("Starting pprof server for debugging...")
+	// go func() {
+	fmt.Println("Starting pprof server for debugging...")
 	// 	err := http.ListenAndServe("localhost:6060", nil)
 	// 	if err != nil {
 	// 		fmt.Println("Failed to start the pprof server for debugging", err)
@@ -192,9 +197,10 @@ func main() {
 	totalCalls := flag.Int("calls", 50, "Total number of API calls (for discovery) or templates (for generative)")
 	maxNesting := flag.Int("nesting", 3, "Maximum nesting level for JSON generation")
 	useChaining := flag.Bool("chaining", true, "Enable API chaining (discovery mode)")
-	sessionTime := flag.Duration("time", 3000*time.Second, "Session duration")
+	sessionTime := flag.Duration("time", 300*time.Second, "Session duration")
 	outputFile := flag.String("output", "api_chains.json", "Output file for API chains")
 	generativeMode := flag.Bool("generative", false, "Run in generative, template-based mode") // NEW FLAG
+	concurrency := flag.Int("concurrency", 2, "Number of concurrent chains to run (per-chain concurrency)")
 	outputYamlFile := flag.String("output-yaml", "fuzzer_chains.yaml", "Output file for chain analysis in YAML format")
 	flag.Parse()
 
@@ -210,6 +216,17 @@ func main() {
 
 	// Initialize and run fuzzer
 	fuzzer := NewFuzzer(config)
+	// set concurrency into config via fieldValueMap as lightweight carry (avoid changing struct)
+	if *concurrency < 1 {
+		*concurrency = 1
+	}
+	// store concurrency as string in fieldValueMap["__concurrency"] for later use
+	fuzzer.mu.Lock()
+	if fuzzer.fieldValueMap == nil {
+		fuzzer.fieldValueMap = make(map[string]map[string]string)
+	}
+	fuzzer.fieldValueMap["__concurrency"] = map[string]string{"v": strconv.Itoa(*concurrency)}
+	fuzzer.mu.Unlock()
 
 	if *generativeMode {
 		fuzzer.RunGenerative()
@@ -284,13 +301,143 @@ func (f *Fuzzer) RunGenerative() {
 	log.Printf("Starting GENERATIVE fuzzer, will execute %d templates...", f.config.TotalCalls)
 	fmt.Println()
 
-	// Execute a number of chains, cycling through the available templates.
+	// Read concurrency
+	concurrency := 1
+	f.mu.Lock()
+	if m, ok := f.fieldValueMap["__concurrency"]; ok {
+		if v, ok2 := m["v"]; ok2 {
+			if i, err := strconv.Atoi(v); err == nil && i > 0 {
+				concurrency = i
+			}
+		}
+	}
+	f.mu.Unlock()
+
+	// Worker pool: start `concurrency` goroutines, each will execute chains sequentially.
+	jobs := make(chan ChainTemplate)
+	var wg sync.WaitGroup
+	for w := 0; w < concurrency; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for tmpl := range jobs {
+				// Each worker runs the template steps sequentially and merges results safely.
+				f.executeTemplateConcurrent(tmpl)
+			}
+		}()
+	}
+
+	// Enqueue jobs
 	for i := 0; i < f.config.TotalCalls; i++ {
 		template := chainTemplates[i%len(chainTemplates)]
 		f.logTemplateIntent(template)
-		f.executeTemplate(template)
+		jobs <- template
 	}
+	close(jobs)
+	wg.Wait()
+
 	log.Printf("Completed execution of %d templates.", f.config.TotalCalls)
+}
+
+// executeTemplateConcurrent runs a template sequentially in local variables
+// and merges the recorded calls into global fuzzer state under lock to
+// preserve linkage safety for that chain.
+func (f *Fuzzer) executeTemplateConcurrent(template ChainTemplate) {
+	// local chain container
+	localChain := APIChain{Sequence: []APICall{}}
+	variables := make(map[string]interface{})
+
+	for i, step := range template.Steps {
+		reqBody := make(map[string]interface{})
+		endpoint := step.Endpoint
+		authToken := ""
+
+		for _, rule := range step.Consume {
+			value, ok := variables[rule.Variable]
+			if !ok {
+				log.Printf("Chain broken: variable '%s' not found for step %d in '%s'", rule.Variable, i+1, template.Name)
+				return
+			}
+			valueStr := toString(value)
+
+			switch rule.Type {
+			case "url":
+				endpoint = strings.Replace(endpoint, rule.Target, valueStr, 1)
+			case "header":
+				if rule.Target == "Authorization" {
+					authToken = valueStr
+				}
+			case "body":
+				reqBody[rule.Target] = value
+			}
+		}
+
+		if (step.Method == "POST" || step.Method == "PUT") && step.Endpoint != "/auth" {
+			for k, v := range internal.GenerateRandomJSON() {
+				if _, exists := reqBody[k]; !exists {
+					reqBody[k] = v
+				}
+			}
+		} else if step.Endpoint == "/auth" {
+			reqBody["username"] = "user_" + internal.RandomString(5)
+			reqBody["password"] = "pass_" + internal.RandomString(10)
+		}
+
+		var bodyForRequest interface{} = reqBody
+		if step.Method == "GET" || step.Method == "DELETE" || len(reqBody) == 0 {
+			bodyForRequest = nil
+		}
+
+		respBody, statusCode, reqHeaders := f.doRequest(step.Method, endpoint, bodyForRequest, authToken)
+
+		// Use the request ID generated by doRequest (if present) so IDs match the HTTP requests.
+		rid := ""
+		if reqHeaders != nil {
+			rid = reqHeaders.Get("X-Request-ID")
+		}
+		if rid == "" {
+			rid = fmt.Sprintf("test-%d", atomic.AddInt64(&f.atomicCounter, 1))
+		}
+
+		// Build local APICall with the actual request ID and produced values annotated with it.
+		localCall := APICall{
+			Endpoint:       endpoint,
+			Request:        bodyForRequest,
+			RequestHeaders: reqHeaders,
+			Response:       respBody,
+			StatusCode:     statusCode,
+			Timestamp:      time.Now(),
+			RequestID:      rid,
+			ProducedValues: f.extractProducedValues(respBody, rid),
+			ConsumedValues: nil,
+		}
+		localChain.Sequence = append(localChain.Sequence, localCall)
+
+		if statusCode < 200 || statusCode >= 300 {
+			log.Printf("Chain step failed with status %d for endpoint %s. Stopping chain.", statusCode, endpoint)
+			break
+		}
+
+		if respMap, ok := respBody.(map[string]interface{}); ok {
+			for varName, jsonPath := range step.Produce {
+				val, found := getValueByPath(respMap, jsonPath)
+				if found {
+					variables[varName] = val
+				} else {
+					log.Printf("WARN: Could not find path '%s' in response for step %d", jsonPath, i+1)
+				}
+			}
+		}
+	}
+
+	// Merge localChain into global state under lock
+	f.mu.Lock()
+	// Append produced values to global producedValues and add the chain
+	for idx := range localChain.Sequence {
+		f.producedValues = append(f.producedValues, localChain.Sequence[idx].ProducedValues...)
+	}
+	f.chains = append(f.chains, localChain)
+	f.mu.Unlock()
 }
 
 // NEW: Logs the intended chain before execution.
@@ -494,8 +641,8 @@ func (f *Fuzzer) makeAPICall(callIndex int) {
 
 func (f *Fuzzer) doRequest(method, endpoint string, body interface{}, authToken string) (interface{}, int, http.Header) {
 	// ... unchanged
-	f.requestCount++
-	requestID := fmt.Sprintf("test-%d", f.requestCount)
+	// Use atomic counter for unique request IDs in concurrent runs
+	requestID := fmt.Sprintf("test-%d", atomic.AddInt64(&f.atomicCounter, 1))
 	url := f.config.ServerURL + endpoint
 
 	var req *http.Request
@@ -808,11 +955,22 @@ func (f *Fuzzer) getVariableName(fieldPath string, value interface{}) string {
 }
 
 func (f *Fuzzer) recordCall(endpoint string, request interface{}, reqHeaders http.Header, response interface{}, statusCode int, consumedValues map[string]ConsumedValue) {
-	// ... unchanged
+	// Thread-safe append: ensure global structures are updated under lock.
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
 	if len(f.chains) == 0 {
 		f.startNewChain()
 	}
-	currentRequestID := fmt.Sprintf("test-%d", f.requestCount)
+
+	// If there's no request ID provided in headers, allocate one atomically.
+	var currentRequestID string
+	if rid := reqHeaders.Get("X-Request-ID"); rid != "" {
+		currentRequestID = rid
+	} else {
+		currentRequestID = fmt.Sprintf("test-%d", atomic.AddInt64(&f.atomicCounter, 1))
+	}
+
 	producedValues := f.extractProducedValues(response, currentRequestID)
 	f.producedValues = append(f.producedValues, producedValues...)
 	call := APICall{
