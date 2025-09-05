@@ -180,6 +180,7 @@ type Fuzzer struct {
 	// concurrency controls
 	mu            sync.Mutex
 	atomicCounter int64
+	concurrency   int
 }
 
 func main() {
@@ -216,17 +217,10 @@ func main() {
 
 	// Initialize and run fuzzer
 	fuzzer := NewFuzzer(config)
-	// set concurrency into config via fieldValueMap as lightweight carry (avoid changing struct)
 	if *concurrency < 1 {
 		*concurrency = 1
 	}
-	// store concurrency as string in fieldValueMap["__concurrency"] for later use
-	fuzzer.mu.Lock()
-	if fuzzer.fieldValueMap == nil {
-		fuzzer.fieldValueMap = make(map[string]map[string]string)
-	}
-	fuzzer.fieldValueMap["__concurrency"] = map[string]string{"v": strconv.Itoa(*concurrency)}
-	fuzzer.mu.Unlock()
+	fuzzer.concurrency = *concurrency
 
 	if *generativeMode {
 		fuzzer.RunGenerative()
@@ -291,6 +285,7 @@ func (f *Fuzzer) Run() {
 		default:
 			f.makeAPICall(callCount)
 			callCount++
+			fmt.Println("Making API call:", callCount)
 		}
 	}
 	log.Printf("Completed %d API calls", callCount)
@@ -301,20 +296,20 @@ func (f *Fuzzer) RunGenerative() {
 	log.Printf("Starting GENERATIVE fuzzer, will execute %d templates...", f.config.TotalCalls)
 	fmt.Println()
 
-	// Read concurrency
-	concurrency := 1
-	f.mu.Lock()
-	if m, ok := f.fieldValueMap["__concurrency"]; ok {
-		if v, ok2 := m["v"]; ok2 {
-			if i, err := strconv.Atoi(v); err == nil && i > 0 {
-				concurrency = i
-			}
-		}
+	// Read concurrency from fuzzer
+	concurrency := f.concurrency
+	if concurrency <= 0 {
+		concurrency = 1
 	}
-	f.mu.Unlock()
+
+	// Pre-generate plans (templates) so workers can process them concurrently
+	plans := make([]ChainTemplate, f.config.TotalCalls)
+	for i := 0; i < f.config.TotalCalls; i++ {
+		plans[i] = chainTemplates[i%len(chainTemplates)]
+	}
 
 	// Worker pool: start `concurrency` goroutines, each will execute chains sequentially.
-	jobs := make(chan ChainTemplate)
+	jobs := make(chan ChainTemplate, len(plans))
 	var wg sync.WaitGroup
 	for w := 0; w < concurrency; w++ {
 		wg.Add(1)
@@ -326,12 +321,10 @@ func (f *Fuzzer) RunGenerative() {
 			}
 		}()
 	}
-
 	// Enqueue jobs
-	for i := 0; i < f.config.TotalCalls; i++ {
-		template := chainTemplates[i%len(chainTemplates)]
-		f.logTemplateIntent(template)
-		jobs <- template
+	for i := 0; i < len(plans); i++ {
+		f.logTemplateIntent(plans[i])
+		jobs <- plans[i]
 	}
 	close(jobs)
 	wg.Wait()
@@ -462,76 +455,7 @@ func (f *Fuzzer) logTemplateIntent(template ChainTemplate) {
 	fmt.Println("---------------------------")
 }
 
-// NEW: Executes a single chain template.
-func (f *Fuzzer) executeTemplate(template ChainTemplate) {
-	variables := make(map[string]interface{})
-	f.startNewChain()
-
-	for i, step := range template.Steps {
-		reqBody := make(map[string]interface{})
-		endpoint := step.Endpoint
-		authToken := ""
-
-		for _, rule := range step.Consume {
-			value, ok := variables[rule.Variable]
-			if !ok {
-				log.Printf("Chain broken: variable '%s' not found for step %d in '%s'", rule.Variable, i+1, template.Name)
-				return
-			}
-			valueStr := toString(value)
-
-			switch rule.Type {
-			case "url":
-				endpoint = strings.Replace(endpoint, rule.Target, valueStr, 1)
-			case "header":
-				if rule.Target == "Authorization" {
-					authToken = valueStr
-				}
-			case "body":
-				reqBody[rule.Target] = value
-			}
-		}
-
-		// Add random data for POST/PUT bodies, filling in around consumed values.
-		if (step.Method == "POST" || step.Method == "PUT") && step.Endpoint != "/auth" {
-			for k, v := range internal.GenerateRandomJSON() {
-				if _, exists := reqBody[k]; !exists {
-					reqBody[k] = v
-				}
-			}
-		} else if step.Endpoint == "/auth" {
-			reqBody["username"] = "user_" + internal.RandomString(5)
-			reqBody["password"] = "pass_" + internal.RandomString(10)
-		}
-
-		var respBody interface{}
-		var statusCode int
-		var reqHeaders http.Header
-		var bodyForRequest interface{} = reqBody
-		if step.Method == "GET" || step.Method == "DELETE" || len(reqBody) == 0 {
-			bodyForRequest = nil
-		}
-		respBody, statusCode, reqHeaders = f.doRequest(step.Method, endpoint, bodyForRequest, authToken)
-		f.recordCall(endpoint, bodyForRequest, reqHeaders, respBody, statusCode, nil)
-
-		if statusCode < 200 || statusCode >= 300 {
-			log.Printf("Chain step failed with status %d for endpoint %s. Stopping chain.", statusCode, endpoint)
-			return
-		}
-
-		if respMap, ok := respBody.(map[string]interface{}); ok {
-			for varName, jsonPath := range step.Produce {
-				val, found := getValueByPath(respMap, jsonPath)
-				if found {
-					variables[varName] = val
-				} else {
-					log.Printf("WARN: Could not find path '%s' in response for step %d", jsonPath, i+1)
-				}
-			}
-		}
-	}
-	log.Printf("Successfully completed chain template: %s", template.Name)
-}
+// removed unused executeTemplate — use executeTemplateConcurrent for concurrency-safe runs
 
 // NEW: Helper to extract a value from a nested map using a simple dot-separated path.
 func getValueByPath(data map[string]interface{}, path string) (interface{}, bool) {
